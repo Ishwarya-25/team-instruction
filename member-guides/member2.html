@@ -11,7 +11,31 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1c2735;backgrou
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 2: JavaScript and Booking Developer Guide</h1><p>Search, validation, seat state, fare, localStorage, cancellation and Playwright testing.</p></header>
 <main>
-<section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>js/booking.js<br>tests/smoke.spec.js<br>package.json<br>playwright.config.js</div><div class="card"><strong>Branch</strong><br><code>feature/seat-booking</code></div><div class="card"><strong>Shared UI contract</strong><br>Member 1 owns IDs and visible elements</div></div><p>Implement browser-only business logic. Do not create a server, database or real payment flow.</p></section>
+<section><h2>1. Project Folder and File Structure</h2>
+<pre><code>RouteRide/
+├── index.html
+├── README.md
+├── FLOW.md
+├── package.json
+├── playwright.config.js
+├── css/styles.css
+├── js/app.js
+├── js/booking.js
+├── js/telemetry.js
+├── data/buses.json
+├── tests/smoke.spec.js
+├── infra/
+├── .github/workflows/
+├── monitoring/
+├── docs/INCIDENT_REPORT_TEMPLATE.md
+└── member-guides/</code></pre>
+<h3>Member 2 owned files</h3><table><tr><th>File</th><th>Purpose</th></tr><tr><td><code>js/booking.js</code></td><td>Search, validation, seats, fare, localStorage and cancellation</td></tr><tr><td><code>tests/smoke.spec.js</code></td><td>Playwright browser tests</td></tr><tr><td><code>package.json</code></td><td>NPM scripts and test dependencies</td></tr><tr><td><code>playwright.config.js</code></td><td>Browser test configuration</td></tr></table>
+<h3>Create the baseline directories</h3><pre><code>mkdir -p js tests
+# Verify shared folders exist
+mkdir -p css data infra .github/workflows monitoring docs member-guides
+</code></pre>
+</section>
+<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>js/booking.js<br>tests/smoke.spec.js<br>package.json<br>playwright.config.js</div><div class="card"><strong>Branch</strong><br><code>feature/seat-booking</code></div><div class="card"><strong>Shared UI contract</strong><br>Member 1 owns IDs and visible elements</div></div><p>Implement browser-only business logic. Do not create a server, database or real payment flow.</p></section>
 <section><h2>2. Git Branch Creation - Member 2</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"

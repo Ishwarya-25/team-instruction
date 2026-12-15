@@ -11,7 +11,31 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#20252e;backgrou
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 4: DevOps and CI/CD Guide</h1><p>Git collaboration, Pull Requests, GitHub Actions, release packaging, deployment evidence and recovery.</p></header>
 <main>
-<section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>.github/workflows/pr-check.yml<br>.github/workflows/deploy.yml<br>README.md<br>FLOW.md</div><div class="card"><strong>Branch</strong><br><code>feature/cicd-pipeline</code> or assigned integration branch</div><div class="card"><strong>Coordination</strong><br>All five members</div></div><p>Do not weaken production quality gates. Record artifact transfer and browser verification as separate outcomes.</p></section>
+<section><h2>1. Project Folder and File Structure</h2>
+<pre><code>RouteRide/
+├── index.html
+├── README.md
+├── FLOW.md
+├── package.json
+├── playwright.config.js
+├── css/
+├── js/
+├── data/
+├── tests/
+├── infra/
+├── .github/
+│   └── workflows/
+│       ├── pr-check.yml
+│       └── deploy.yml
+├── monitoring/
+├── docs/
+└── member-guides/</code></pre>
+<h3>Member 4 owned files</h3><table><tr><th>File</th><th>Purpose</th></tr><tr><td><code>.github/workflows/pr-check.yml</code></td><td>Pull Request validation</td></tr><tr><td><code>.github/workflows/deploy.yml</code></td><td>Release, S3, EC2 and smoke deployment</td></tr><tr><td><code>README.md</code></td><td>Project setup and operations</td></tr><tr><td><code>FLOW.md</code></td><td>Architecture, contracts, traceability and gates</td></tr></table>
+<h3>Create CI/CD directories</h3><pre><code>mkdir -p .github/workflows docs
+ls .github/workflows
+</code></pre>
+</section>
+<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>.github/workflows/pr-check.yml<br>.github/workflows/deploy.yml<br>README.md<br>FLOW.md</div><div class="card"><strong>Branch</strong><br><code>feature/cicd-pipeline</code> or assigned integration branch</div><div class="card"><strong>Coordination</strong><br>All five members</div></div><p>Do not weaken production quality gates. Record artifact transfer and browser verification as separate outcomes.</p></section>
 <section><h2>2. Git Branch Creation - Member 4</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"

@@ -11,7 +11,37 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1d2933;backgrou
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 5: SRE and Observability Guide</h1><p>Prometheus, Blackbox Exporter, Alloy, Loki, Tempo, Grafana, browser telemetry, alerts and k6.</p></header>
 <main>
-<section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>monitoring/prometheus.yml<br>monitoring/alerts.yml<br>monitoring/alloy-config.alloy<br>monitoring/grafana-dashboard.json<br>monitoring/k6-loadtest.js<br>js/telemetry.js<br>docs/INCIDENT_REPORT_TEMPLATE.md</div><div class="card"><strong>Branch</strong><br><code>feature/observability</code></div><div class="card"><strong>Architecture</strong><br>Grafana and data stores run locally</div></div><p>Grafana must not be presented as running on EC2. Use approved tunnels or collector paths and document unavailable telemetry honestly.</p></section>
+<section><h2>1. Project Folder and File Structure</h2>
+<pre><code>RouteRide/
+├── index.html
+├── README.md
+├── FLOW.md
+├── package.json
+├── playwright.config.js
+├── css/
+├── js/
+│   ├── app.js
+│   ├── booking.js
+│   └── telemetry.js
+├── data/
+├── tests/
+├── infra/
+├── .github/workflows/
+├── monitoring/
+│   ├── prometheus.yml
+│   ├── alerts.yml
+│   ├── alloy-config.alloy
+│   ├── grafana-dashboard.json
+│   └── k6-loadtest.js
+├── docs/
+│   └── INCIDENT_REPORT_TEMPLATE.md
+└── member-guides/</code></pre>
+<h3>Member 5 owned files</h3><table><tr><th>File</th><th>Purpose</th></tr><tr><td><code>monitoring/prometheus.yml</code></td><td>Infrastructure and HTTP scrape targets</td></tr><tr><td><code>monitoring/alerts.yml</code></td><td>Availability, CPU, memory and disk alerts</td></tr><tr><td><code>monitoring/alloy-config.alloy</code></td><td>Nginx logs to Loki</td></tr><tr><td><code>monitoring/grafana-dashboard.json</code></td><td>Metrics, logs and traces dashboard</td></tr><tr><td><code>monitoring/k6-loadtest.js</code></td><td>Bounded load test</td></tr><tr><td><code>js/telemetry.js</code></td><td>Browser telemetry and exception events</td></tr><tr><td><code>docs/INCIDENT_REPORT_TEMPLATE.md</code></td><td>Incident evidence template</td></tr></table>
+<h3>Create observability directories</h3><pre><code>mkdir -p monitoring docs
+ls monitoring docs
+</code></pre>
+</section>
+<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>monitoring/prometheus.yml<br>monitoring/alerts.yml<br>monitoring/alloy-config.alloy<br>monitoring/grafana-dashboard.json<br>monitoring/k6-loadtest.js<br>js/telemetry.js<br>docs/INCIDENT_REPORT_TEMPLATE.md</div><div class="card"><strong>Branch</strong><br><code>feature/observability</code></div><div class="card"><strong>Architecture</strong><br>Grafana and data stores run locally</div></div><p>Grafana must not be presented as running on EC2. Use approved tunnels or collector paths and document unavailable telemetry honestly.</p></section>
 <section><h2>2. Git Branch Creation - Member 5</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"

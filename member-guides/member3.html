@@ -11,7 +11,35 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#202631;backgrou
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 3: AWS and Infrastructure Guide</h1><p>Terraform, EC2, Nginx, approved networking and exactly three private S3 buckets.</p></header>
 <main>
-<section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>infra/main.tf<br>infra/variables.tf<br>infra/outputs.tf<br>infra/user_data.sh<br>infra/terraform.tfvars.example<br>infra/.gitignore</div><div class="card"><strong>Branch</strong><br><code>feature/infrastructure</code></div><div class="card"><strong>Scope</strong><br>AWS EC2, Nginx and exactly three private S3 buckets</div></div><p>No IAM policy, IAM role, GitHub OIDC or public telemetry configuration is required. Stop and report AccessDenied rather than inventing permissions.</p></section>
+<section><h2>1. Project Folder and File Structure</h2>
+<pre><code>RouteRide/
+├── index.html
+├── README.md
+├── FLOW.md
+├── package.json
+├── playwright.config.js
+├── css/
+├── js/
+├── data/
+├── tests/
+├── infra/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── user_data.sh
+│   ├── terraform.tfvars.example
+│   └── .gitignore
+├── .github/workflows/
+├── monitoring/
+├── docs/
+└── member-guides/</code></pre>
+<h3>Member 3 owned files</h3><table><tr><th>File</th><th>Purpose</th></tr><tr><td><code>infra/main.tf</code></td><td>EC2, security group and three S3 buckets</td></tr><tr><td><code>infra/variables.tf</code></td><td>Terraform inputs</td></tr><tr><td><code>infra/outputs.tf</code></td><td>Instance, URL and bucket outputs</td></tr><tr><td><code>infra/user_data.sh</code></td><td>EC2 Nginx setup</td></tr><tr><td><code>infra/terraform.tfvars.example</code></td><td>Safe variable template</td></tr><tr><td><code>infra/.gitignore</code></td><td>Ignore state, plans and real variables</td></tr></table>
+<h3>Create the infrastructure directories</h3><pre><code>mkdir -p infra
+cd infra
+ls
+</code></pre>
+</section>
+<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>infra/main.tf<br>infra/variables.tf<br>infra/outputs.tf<br>infra/user_data.sh<br>infra/terraform.tfvars.example<br>infra/.gitignore</div><div class="card"><strong>Branch</strong><br><code>feature/infrastructure</code></div><div class="card"><strong>Scope</strong><br>AWS EC2, Nginx and exactly three private S3 buckets</div></div><p>No IAM policy, IAM role, GitHub OIDC or public telemetry configuration is required. Stop and report AccessDenied rather than inventing permissions.</p></section>
 <section><h2>2. Git Branch Creation - Member 3</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"

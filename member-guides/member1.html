@@ -11,7 +11,55 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#162033;backgrou
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 1: UI Developer Implementation Guide</h1><p>RouteRide - Home, search, bus directory, seat map, passenger form, confirmation, history and responsive UI.</p></header>
 <main>
-<section><h2>1. Project Overview and Responsibility</h2><p>Build the complete v1.0.0 browser interface using HTML, CSS and vanilla JavaScript. You own the visible experience and must integrate with Member 2's booking module. This guide is documentation only; create the project files listed below only when the team reaches the corresponding implementation stage.</p><div class="grid"><div class="card"><strong>Assigned files</strong><br>index.html<br>css/styles.css<br>js/app.js<br>data/buses.json</div><div class="card"><strong>Branch</strong><br><code>feature/bus-directory</code></div><div class="card"><strong>Dependencies</strong><br>Member 2 DOM and booking contracts</div></div></section>
+<section><h2>1. Project Folder and File Structure</h2>
+<pre><code>RouteRide/
+├── index.html
+├── README.md
+├── FLOW.md
+├── package.json
+├── playwright.config.js
+├── css/
+│   └── styles.css
+├── js/
+│   ├── app.js
+│   ├── booking.js
+│   └── telemetry.js
+├── data/
+│   └── buses.json
+├── assets/
+├── tests/
+│   └── smoke.spec.js
+├── infra/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── user_data.sh
+│   ├── terraform.tfvars.example
+│   └── .gitignore
+├── .github/
+│   └── workflows/
+│       ├── pr-check.yml
+│       └── deploy.yml
+├── monitoring/
+│   ├── prometheus.yml
+│   ├── alerts.yml
+│   ├── alloy-config.alloy
+│   ├── grafana-dashboard.json
+│   └── k6-loadtest.js
+├── docs/
+│   └── INCIDENT_REPORT_TEMPLATE.md
+└── member-guides/
+    ├── member1.html
+    ├── member2.html
+    ├── member3.html
+    ├── member4.html
+    └── member5.html</code></pre>
+<h3>Member 1 owned files</h3><table><tr><th>File</th><th>Purpose</th></tr><tr><td><code>index.html</code></td><td>Complete page structure and DOM contract</td></tr><tr><td><code>css/styles.css</code></td><td>Responsive interface and accessibility styling</td></tr><tr><td><code>js/app.js</code></td><td>Bus rendering and UI state integration</td></tr><tr><td><code>data/buses.json</code></td><td>Single fictional bus data source</td></tr></table>
+<h3>Create the baseline directories</h3><pre><code>mkdir -p css js data
+mkdir -p tests infra .github/workflows monitoring docs assets member-guides
+</code></pre>
+</section>
+<section><h2>2. Project Overview and Responsibility</h2><p>Build the complete v1.0.0 browser interface using HTML, CSS and vanilla JavaScript. You own the visible experience and must integrate with Member 2's booking module. This guide is documentation only; create the project files listed below only when the team reaches the corresponding implementation stage.</p><div class="grid"><div class="card"><strong>Assigned files</strong><br>index.html<br>css/styles.css<br>js/app.js<br>data/buses.json</div><div class="card"><strong>Branch</strong><br><code>feature/bus-directory</code></div><div class="card"><strong>Dependencies</strong><br>Member 2 DOM and booking contracts</div></div></section>
 <section><h2>2. Git Branch Creation - Member 1</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"
