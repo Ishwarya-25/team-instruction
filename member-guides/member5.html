@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteRide - Member 5 SRE and Observability Guide</title>
+<style>
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1d2933;background:#f3f6f5}header{background:#315b45;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dfe7e2;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#315b45;border-bottom:2px solid #dce8df;padding-bottom:8px}.badge{background:#dceadd;color:#244832;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #4b8064;padding:12px;background:#f7faf8}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#edf4ef}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header><p>Five-Member Engineering Project</p><h1>Member 5: SRE and Observability Guide</h1><p>Prometheus, Blackbox Exporter, Alloy, Loki, Tempo, Grafana, browser telemetry, alerts and k6.</p></header>
+<main>
+<section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>monitoring/prometheus.yml<br>monitoring/alerts.yml<br>monitoring/alloy-config.alloy<br>monitoring/grafana-dashboard.json<br>monitoring/k6-loadtest.js<br>js/telemetry.js<br>docs/INCIDENT_REPORT_TEMPLATE.md</div><div class="card"><strong>Branch</strong><br><code>feature/observability</code></div><div class="card"><strong>Architecture</strong><br>Grafana and data stores run locally</div></div><p>Grafana must not be presented as running on EC2. Use approved tunnels or collector paths and document unavailable telemetry honestly.</p></section>
+<section><h2>2. Local Observability Setup</h2><pre><code>prometheus --version
+grafana-server -v
+alloy --version
+k6 version</code></pre><p>Run the supporting data stores on the local workstation: Prometheus, Loki, Tempo and Grafana. EC2 provides Node Exporter, Blackbox Exporter and approved log/telemetry collection endpoints.</p><h3>Data source connections</h3><table><tr><th>Source</th><th>Purpose</th></tr><tr><td>Prometheus</td><td>CPU, memory, disk, network and probes</td></tr><tr><td>Loki</td><td>Nginx access and application logs</td></tr><tr><td>Tempo</td><td>Browser operation traces</td></tr></table></section>
+<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>Prometheus targets</h3><pre><code>global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: ['EC2_PUBLIC_IP:9100']
+  - job_name: blackbox_http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://EC2_PUBLIC_IP/']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: instance
+        replacement: EC2_PUBLIC_IP
+      - source_labels: [__param_target]
+        target_label: __address__
+        replacement: LOCAL_BLACKBOX_EXPORTER:9115</code></pre>
+<h3>Alert examples</h3><pre><code>groups:
+- name: routeride-alerts
+  rules:
+  - alert: WebsiteProbeFailed
+    expr: probe_success == 0
+    for: 30s
+    labels: { severity: warning }
+    annotations: { summary: "RouteRide website probe failed" }
+  - alert: HighCPU
+    expr: 100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) &gt; 80
+    for: 2m
+    labels: { severity: warning }
+    annotations: { summary: "RouteRide CPU above 80%" }
+  - alert: HighMemory
+    expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 &gt; 85
+    for: 2m
+    labels: { severity: warning }
+    annotations: { summary: "RouteRide memory above 85%" }</code></pre>
+<h3>Browser telemetry</h3><pre><code>const TELEMETRY_ENDPOINT = document.documentElement.dataset.telemetryEndpoint;
+
+function sendTelemetry(event, detail = {}) {
+  if (!TELEMETRY_ENDPOINT) return;
+  fetch(TELEMETRY_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event, timestamp: new Date().toISOString(), ...detail }),
+    keepalive: true
+  }).catch(() =&gt; {});
+}
+
+window.addEventListener('error', event =&gt; {
+  sendTelemetry('javascript_error', { message: event.message });
+});</code></pre>
+<h3>k6 baseline pattern</h3><pre><code>import http from 'k6/http';
+import { sleep, check } from 'k6';
+
+export const options = {
+  stages: [
+    { duration: '30s', target: 5 },
+    { duration: '60s', target: 10 },
+    { duration: '30s', target: 0 }
+  ],
+  thresholds: {
+    http_req_failed: ['rate&lt;0.01'],
+    http_req_duration: ['p(95)&lt;500']
+  }
+};
+
+export default function () {
+  const response = http.get(__ENV.ROUTERIDE_URL);
+  check(response, { 'HTTP 200': r =&gt; r.status === 200 });
+  sleep(1);
+}
+</code></pre><p>Run against only the approved EC2 URL. Define stop conditions and stop immediately for unsafe load or cost.</p>
+<h3>Baseline evidence</h3><pre><code>k6 run -e ROUTERIDE_URL=http://EC2_PUBLIC_IP monitoring/k6-loadtest.js
+curl -I http://EC2_PUBLIC_IP
+</code></pre><p>Record sample count, unit, observation period, release, virtual users, duration and actual CPU/P95/HTTP results. Do not invent Grafana data.</p></section>
+<section><h2>Section B - v2.0.0 Incident Monitoring <span class="badge">Blocked until Gate 1</span></h2>
+<h3>Gate 1 entry</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/observability
+curl -fsS http://localhost:9090/-/healthy
+curl -fsS http://TRAINING_EC2_IP/ -o /dev/null -w '%{http_code} %{time_total}\n'
+</code></pre>
+<h3>Update dashboard for CR-001</h3><pre><code>Panels required:
+- Website uptime and probe duration
+- Booking success and booking failure counts
+- JavaScript exception count
+- Page load time
+- HTTP 4xx/5xx
+- HTTP P95 if access log timing supports it
+- Release annotation for v2.0.0
+- Browser trace and Loki log links
+</code></pre>
+<h3>Capture actual incident evidence</h3><ol><li>Record the incident start time and affected v2.0.0 commit SHA.</li><li>Capture home HTTP 200.</li><li>Run a valid booking and capture the browser exception.</li><li>Capture failed booking event only if the approved collector receives it.</li><li>Capture a trace only if Tempo receives the operation.</li><li>Screenshot Grafana panels and log/trace views.</li><li>Mark unavailable collector or trace data explicitly.</li></ol>
+<h3>Run the bounded load test separately</h3><pre><code>k6 run -e ROUTERIDE_URL=http://TRAINING_EC2_IP monitoring/k6-loadtest.js
+</code></pre>
+<h3>Record metric evidence</h3><pre><code>Release:
+Observation period:
+Target:
+Virtual users:
+Duration:
+Sample count:
+HTTP status counts:
+HTTP P95:
+CPU:
+Memory:
+Network:
+Disk:
+JavaScript exception count:
+Booking success count:
+Booking failure count:
+Trace count:
+Load-test vs incident: separate experiments
+</code></pre>
+<p><strong>Gate 2 exit:</strong> incident observations and load-test results are actual, collector limitations are documented, and no browser defect is presented as an EC2 or HTTP 5xx cause.</p><p class="warn">A browser exception does not necessarily increase EC2 CPU or HTTP 5xx counts. Treat load testing and incident simulation as separate experiments.</p></section>
+<section><h2>Section C - v2.0.1 Recovery Monitoring <span class="badge">Blocked until Gate 2</span></h2>
+<h3>Gate 2 entry and release comparison</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/observability
+curl -fsS http://localhost:9090/-/healthy
+k6 run -e ROUTERIDE_URL=http://RECOVERY_EC2_IP monitoring/k6-loadtest.js
+</code></pre>
+<h3>Recovery verification steps</h3><ol><li>Verify no unexpected JavaScript exception occurs during valid booking.</li><li>Verify booking success count increases and failure count returns to the baseline pattern.</li><li>Compare HTTP availability and P95 under the same approved workload.</li><li>Compare CPU, memory, disk and network metrics for v1.0.0, v2.0.0 and v2.0.1.</li><li>Verify relevant alerts return to resolved state.</li><li>Repeat only the approved bounded baseline workload.</li><li>Complete the incident report with actual evidence.</li></ol>
+<h3>Alert resolved verification</h3><pre><code>Check Alertmanager or notification receiver:
+- Firing notification timestamp
+- Resolved notification timestamp
+- Return-to-normal condition
+- Grafana panel showing resolved state
+- No fabricated alert result
+</code></pre>
+<h3>Release comparison table</h3><table><tr><th>Indicator</th><th>v1.0.0 actual</th><th>v2.0.0 actual</th><th>v2.0.1 actual</th></tr><tr><td>HTTP probe</td><td>Record</td><td>Record</td><td>Record</td></tr><tr><td>Booking success</td><td>Record</td><td>Record</td><td>Record</td></tr><tr><td>CPU</td><td>Record</td><td>Record</td><td>Record</td></tr><tr><td>P95</td><td>Record</td><td>Record</td><td>Record</td></tr><tr><td>Unexpected JS errors</td><td>Record</td><td>Record</td><td>Record</td></tr><tr><td>Browser verification</td><td>Record</td><td>Failed</td><td>Record</td></tr><tr><td>Alerts</td><td>Record</td><td>Record</td><td>Resolved</td></tr></table>
+<h3>Record metric method</h3><pre><code>For every metric include:
+- Sample count
+- Unit
+- Observation period
+- Release version
+- Virtual users or test workload
+- Source query or dashboard export
+- Collector limitation if unavailable
+</code></pre>
+<p><strong>Gate 3 exit:</strong> recovery browser/booking behavior, HTTP, alerts and measured workload are verified. The incident report and release comparison use actual observations only.</p></section>
+<section><h2>3. Alert and Dashboard Verification</h2><ol><li>Confirm the data source is connected and returns a real series.</li><li>Prove one alert enters firing state using an approved condition.</li><li>Capture notification evidence through an approved channel.</li><li>Resolve the condition and confirm resolved status.</li><li>Record actual timestamps and sample counts.</li></ol></section>
+<section><h2>4. Troubleshooting</h2><table><tr><th>Symptom</th><th>Check</th><th>Action</th></tr><tr><td>Prometheus target down</td><td>Target URL and firewall</td><td>Verify approved reachability and exporter service.</td></tr><tr><td>No Loki logs</td><td>Alloy pipeline and remote endpoint</td><td>Verify source path and collector reachability.</td></tr><tr><td>No Tempo traces</td><td>Browser export endpoint</td><td>Document blocked collection; do not claim success.</td></tr><tr><td>Browser telemetry blocked</td><td>CORS and network route</td><td>Use approved collector path or document blocker.</td></tr></table></section>
+<section><h2>5. Completion Checklist and Viva</h2><div class="check"><label><input type="checkbox"> Prometheus and targets verified</label><br><label><input type="checkbox"> Node and Blackbox collectors verified or blocked honestly</label><br><label><input type="checkbox"> Loki, Tempo and browser telemetry paths documented</label><br><label><input type="checkbox"> Dashboard export created from real panels</label><br><label><input type="checkbox"> Alert firing and resolved evidence captured</label><br><label><input type="checkbox"> k6 script is bounded and approved</label><br><label><input type="checkbox"> Incident template and actual observations prepared</label></div><h3>Viva questions</h3><ul><li>Why must Grafana and Loki run locally rather than on EC2?</li><li>How do you distinguish a browser failure from an HTTP 5xx?</li><li>What makes a short lab P95 unsuitable as a monthly SLA claim?</li><li>How do you calculate booking success while excluding expected validation rejection?</li></ul></section>
+<section><h2>7. Complete Observability Source Appendix - v1.0.0</h2>
+<h3>monitoring/prometheus.yml</h3><pre><code>global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - alerts.yml
+scrape_configs:
+  - job_name: node-exporter
+    static_configs:
+      - targets: ['EC2_PUBLIC_IP:9100']
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://EC2_PUBLIC_IP/']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: LOCAL_BLACKBOX_EXPORTER:9115
+</code></pre>
+<h3>monitoring/alerts.yml</h3><pre><code>groups:
+- name: routeride.availability
+  rules:
+  - alert: RouteRideWebsiteDown
+    expr: probe_success == 0
+    for: 30s
+    labels: { severity: warning }
+    annotations:
+      summary: "RouteRide website probe is failing"
+      description: "A website probe has failed for two consecutive evaluations."
+  - alert: RouteRideHighCPU
+    expr: 100-(avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[2m]))*100)&gt;80
+    for: 2m
+    labels: { severity: warning }
+  - alert: RouteRideHighMemory
+    expr: (1-node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes)*100&gt;85
+    for: 2m
+    labels: { severity: warning }
+  - alert: RouteRideHighDisk
+    expr: (1-node_filesystem_avail_bytes/node_filesystem_size_bytes)*100&gt;80
+    for: 2m
+    labels: { severity: warning }
+  - alert: RouteRideDeploymentVerificationFailed
+    expr: routeride_deployment_verification_success == 0
+    for: 1m
+    labels: { severity: critical }
+</code></pre>
+<h3>monitoring/alloy-config.alloy</h3><pre><code>local.file_match "nginx" {
+  path_targets = [{ __path__ = "/var/log/nginx/access.log", job = "nginx" }]
+}
+loki.source.file "nginx" {
+  targets = local.file_match.nginx.targets
+  forward_to = [loki.write.local.receiver]
+}
+loki.write "local" {
+  endpoint { url = "http://LOCAL_WORKSTATION_IP:3100/loki/api/v1/push" }
+}
+</code></pre>
+<h3>monitoring/k6-loadtest.js</h3><pre><code>import http from 'k6/http';
+import {check,sleep} from 'k6';
+export const options={
+  stages:[{duration:'30s',target:5},{duration:'60s',target:10},{duration:'30s',target:0}],
+  thresholds:{http_req_failed:['rate&lt;0.01'],http_req_duration:['p(95)&lt;500']}
+};
+export default function(){
+  const base=__ENV.ROUTERIDE_URL;
+  if(!base) throw new Error('Set ROUTERIDE_URL to the approved EC2 website');
+  const response=http.get(`${base}/`);
+  check(response,{'home HTTP 200':r=&gt;r.status===200,'assets not server error':r=&gt;r.status&lt;500});
+  sleep(1);
+}
+</code></pre>
+<h3>js/telemetry.js - browser-to-approved-collector pattern</h3><pre><code>(function(){
+  const endpoint=document.documentElement.dataset.telemetryEndpoint;
+  if(!endpoint)return;
+  const send=(event,detail={})=&gt;fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,timestamp:new Date().toISOString(),page:location.pathname,...detail}),keepalive:true}).catch(()=>{});
+  window.addEventListener('error',e=&gt;send('javascript_error',{message:e.message,source:e.filename,line:e.lineno}));
+  window.routerideTelemetry={send};
+})();
+</code></pre>
+<h3>Grafana dashboard panel names</h3><pre><code>{
+  "title":"RouteRide v1.0.0 Baseline",
+  "tags":["routeride","v1.0.0"],
+  "panels":[
+    {"title":"CPU Usage","type":"timeseries","targets":[{"expr":"100-(avg by(instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[2m]))*100)","datasource":"Prometheus"}]},
+    {"title":"Memory Usage","type":"timeseries","targets":[{"expr":"(1-node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes)*100","datasource":"Prometheus"}]},
+    {"title":"Disk Usage","type":"timeseries","targets":[{"expr":"(1-node_filesystem_avail_bytes/node_filesystem_size_bytes)*100","datasource":"Prometheus"}]},
+    {"title":"Website Probe Success","type":"stat","targets":[{"expr":"probe_success","datasource":"Prometheus"}]},
+    {"title":"HTTP P95","type":"timeseries","targets":[{"expr":"probe_duration_seconds","datasource":"Prometheus"}]},
+    {"title":"JavaScript Exceptions","type":"logs","targets":[{"expr":"{source=\"browser\"} |= \"javascript_error\"","datasource":"Loki"}]},
+    {"title":"Booking Outcomes","type":"logs","targets":[{"expr":"{source=\"browser\"} |= \"booking_\"","datasource":"Loki"}]},
+    {"title":"Trace Explorer","type":"traces","targets":[{"queryType":"nativeSearch","datasource":"Tempo"}]}
+  ]
+}
+</code></pre>
+<h3>Incident report template</h3><pre><code># RouteRide Incident Report
+
+- Incident ID:
+- Severity:
+- Incident start time:
+- Recovery time:
+- Affected release and commit SHA:
+- Pipeline run:
+- Symptoms:
+- Business/user impact:
+- HTTP probe result:
+- Browser exception:
+- Booking failure evidence:
+- Browser telemetry evidence:
+- Trace evidence or unavailable reason:
+- Grafana dashboard export:
+- Bounded load-test result:
+- Root cause based on actual evidence:
+- Investigation steps:
+- Corrective changes:
+- Regression tests:
+- Deployment result - transfer:
+- Deployment result - application verification:
+- Recovery verification:
+- Preventive actions:
+- Responsible owners:
+- Closure approval:
+
+## Evidence inventory
+EC2 ID/IP:
+Network resources:
+Release bucket:
+Recovery bucket:
+Evidence bucket:
+Monitoring components:
+Application version:
+</code></pre>
+<h3>Complete local setup and evidence commands</h3><pre><code>mkdir -p monitoring docs evidence
+# Install approved Grafana, Prometheus, Loki, Tempo, Alloy and k6 packages on the workstation.
+prometheus --config.file=monitoring/prometheus.yml
+curl -fsS http://localhost:9090/-/healthy
+curl -fsS http://EC2_PUBLIC_IP/ -o /dev/null -w '%{http_code} %{time_total}\n'
+k6 run -e ROUTERIDE_URL=http://EC2_PUBLIC_IP monitoring/k6-loadtest.js
+
+git switch develop
+git pull origin develop
+git switch -c feature/observability
+git add monitoring/prometheus.yml monitoring/alerts.yml monitoring/alloy-config.alloy monitoring/grafana-dashboard.json monitoring/k6-loadtest.js js/telemetry.js docs/INCIDENT_REPORT_TEMPLATE.md
+git diff --cached --stat
+git commit -m "feat(observability): add baseline RouteRide monitoring"
+git push -u origin feature/observability
+</code></pre>
+<h3>Baseline evidence record</h3><pre><code>Observation date/time:
+Release: v1.0.0
+Observation period:
+Target URL:
+Workload:
+Sample count:
+HTTP status and count:
+P95 unit:
+CPU unit and count:
+Memory unit and count:
+Disk unit and count:
+JS exception count:
+Booking success count:
+Booking failure count:
+Prometheus target status:
+Blackbox probe status:
+Loki data status:
+Tempo trace status:
+Alert firing evidence:
+Alert resolved evidence:
+Telemetry limitation, if any:
+</code></pre>
+<h3>v2.0.0 incident and load-test separation - blocked until Gate 1</h3><ol><li>Verify CR-001 dashboard panels and browser telemetry collection.</li><li>Record the incident environment's commit SHA and run URL.</li><li>Capture home HTTP 200 and valid booking browser failure separately.</li><li>Capture browser exception and failed booking event only if collectors verify them.</li><li>Run k6 separately against only the approved EC2 URL.</li><li>Record actual CPU, memory, network, HTTP and P95 observations.</li><li>Do not claim a CPU or HTTP impact from a browser-side defect without actual evidence.</li></ol>
+<h3>v2.0.1 recovery - blocked until Gate 2</h3><ol><li>Compare the same metrics and workload used for v2.0.0.</li><li>Verify no unexpected JavaScript exception occurs in valid booking.</li><li>Verify booking success and HTTP availability recover.</li><li>Repeat the approved baseline workload.</li><li>Confirm firing alert returns to resolved.</li><li>Complete the incident report with actual root-cause evidence.</li><li>Update release comparison and evidence inventory.</li></ol></section>
+<section><h2>8. Exact Release Code Plan - All Three Versions</h2>
+<h3>v1.0.0 - create monitoring files</h3><ol><li>Create <code>monitoring/prometheus.yml</code> with Node Exporter and Blackbox targets.</li><li>Create <code>monitoring/alerts.yml</code> with availability, CPU, memory and disk rules.</li><li>Create <code>monitoring/alloy-config.alloy</code> for Loki forwarding.</li><li>Create <code>monitoring/grafana-dashboard.json</code> with real data queries.</li><li>Create <code>monitoring/k6-loadtest.js</code> with bounded stages.</li><li>Create <code>js/telemetry.js</code> and incident template.</li></ol>
+<h3>v1.0.0 baseline commands</h3><pre><code>prometheus --config.file=monitoring/prometheus.yml
+curl -fsS http://localhost:9090/-/healthy
+curl -fsS http://EC2_PUBLIC_IP/ -o /dev/null -w '%{http_code} %{time_total}\n'
+k6 run -e ROUTERIDE_URL=http://EC2_PUBLIC_IP monitoring/k6-loadtest.js
+</code></pre>
+<h3>v1.0.0 Grafana panel JSON</h3><pre><code>{"title":"RouteRide v1.0.0 Baseline","panels":[
+ {"title":"CPU","type":"timeseries","datasource":"Prometheus","targets":[{"expr":"100-(avg by(instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[2m]))*100)"}]},
+ {"title":"Memory","type":"timeseries","datasource":"Prometheus","targets":[{"expr":"(1-node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes)*100"}]},
+ {"title":"Website uptime","type":"stat","datasource":"Prometheus","targets":[{"expr":"probe_success"}]},
+ {"title":"Browser errors","type":"logs","datasource":"Loki","targets":[{"expr":"{source=\"browser\"} |= \"javascript_error\""}]}
+]}
+</code></pre>
+<h3>v2.0.0 - incident annotations and panels</h3><pre><code>{"title":"v2.0.0 Booking Outcome","datasource":"Loki","expr":"{source=\"browser\"} |= \"booking_\""}
+{"title":"v2.0.0 JavaScript Exceptions","datasource":"Loki","expr":"{source=\"browser\"} |= \"javascript_error\""}
+</code></pre>
+<h3>v2.0.0 incident commands</h3><pre><code>curl -i http://TRAINING_EC2_IP/
+k6 run -e ROUTERIDE_URL=http://TRAINING_EC2_IP monitoring/k6-loadtest.js
+ROUTERIDE_URL=http://TRAINING_EC2_IP npm test
+</code></pre>
+<h3>v2.0.1 - recovery panels</h3><pre><code>{"title":"v2.0.1 Booking Success","datasource":"Loki","expr":"{source=\"browser\"} |= \"booking_success\""}
+{"title":"v2.0.1 Unexpected JS Errors","datasource":"Loki","expr":"{source=\"browser\"} |= \"javascript_error\""}
+</code></pre>
+<h3>v2.0.1 final evidence commands</h3><pre><code>k6 run -e ROUTERIDE_URL=http://RECOVERY_EC2_IP monitoring/k6-loadtest.js
+curl -fsS http://RECOVERY_EC2_IP/ -o /dev/null -w '%{http_code} %{time_total}\n'
+ROUTERIDE_URL=http://RECOVERY_EC2_IP npm test
+git add monitoring docs/INCIDENT_REPORT_TEMPLATE.md js/telemetry.js
+git commit -m "docs(observability): add recovery evidence"
+git push -u origin feature/observability
+</code></pre>
+<h3>Final metric record</h3><pre><code>Release:
+Observation period:
+Target URL:
+Workload/virtual users:
+Sample count:
+HTTP status counts:
+P95 unit/value:
+CPU unit/value:
+Memory unit/value:
+Disk unit/value:
+Unexpected JS error count:
+Booking success count:
+Booking failure count:
+Alert firing time:
+Alert resolved time:
+Unavailable source limitation:
+</code></pre>
+</section>
+</main>
+</body>
+</html>

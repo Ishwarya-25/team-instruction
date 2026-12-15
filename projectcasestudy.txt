@@ -1,0 +1,402 @@
+ROUTERIDE  /  ENGINEERING PROJECT 
+RouteRide 
+Online Bus Reservation & Service Reliability 
+1. Business scenario 
+RouteRide is a regional bus reservation service that intends to launch a browser-based portal for finding bus 
+services and reserving seats. The engineering team must deliver a reliable, responsive application and 
+establish a repeatable release process, cloud infrastructure and operational monitoring. After the first 
+successful release, the operations team will request enhancements that expose a simulated production 
+defect. The team must investigate, correct and redeploy the application. 
+Project scope 
+Area 
+Required technology 
+Development 
+Source control and CI/CD 
+Infrastructure as Code 
+Hosting 
+Observability 
+Team 
+Visual Studio Code with approved AI assistant (vibe 
+coding); HTML, CSS and vanilla JavaScript 
+GitHub, pull requests and GitHub Actions 
+Terraform; AWS EC2 and three private S3 buckets 
+Nginx on a small Linux EC2 instance 
+Grafana on a local workstation; Prometheus, Loki, 
+Tempo and appropriate collectors 
+Five participants; shared ownership and individual 
+contributions 
+Constraints 
+" No application backend, server-side business logic or database. Use static JSON/JavaScript and browser 
+localStorage. Infrastructure web servers and telemetry collectors are permitted. 
+" Use fictitious passenger information only. Bookings are browser-local demonstrations, not real tickets or 
+shared seat inventory. 
+" Participants must review and test AI-generated code and explain their own implementation. No complete 
+source code is supplied. 
+" Use an approved AWS sandbox, small resources and controlled traffic. Remove resources after 
+assessment where permitted. No real payment processing or external booking API is required. 
+Participant case study  "  1 
+ROUTERIDE  /  ENGINEERING PROJECT 
+2. Expected webpage design 
+Use the visual reference below as the design target. Use fictional routes, operators and passenger data. 
+Layout, colours and assets may differ, provided the functional requirements are met. 
+Figure 1. Reference UI showing route search, bus results, seat selection, passenger form, fare summary, 
+booking confirmation, booking history, failure and recovery. All data are illustrative; the portal does not issue 
+real tickets. 
+User experience expectations 
+" Consistent navigation: Home, Bus Search, My Bookings and About. 
+" Clear feedback for successful actions, invalid inputs, unavailable seats and unexpected failures. 
+" Responsive layouts for mobile, tablet and desktop; readable contrast, keyboard navigation and labelled 
+inputs. 
+" Display the current release version. Real service health belongs in the Grafana dashboard; any status 
+shown in the portal must be measured or clearly labelled as simulated. 
+Participant case study  "  2 
+ROUTERIDE  /  ENGINEERING PROJECT 
+3. Functional requirements 
+ID / module 
+Acceptance requirement 
+FR-01 Home 
+FR-02 Bus directory 
+FR-03 Search 
+FR-04 Booking 
+FR-05 Validation 
+FR-06 Confirmation 
+FR-07 My bookings 
+FR-08 Persistence 
+FR-09 Version 
+FR-10 Responsive design 
+Introduce the service and provide navigation to bus 
+search and seat booking. 
+Display at least six fictional bus services across 
+multiple routes with operator, bus type, 
+departure/arrival time, fare and available seats. 
+Search by origin, destination and future journey 
+date; provide a no-results state. 
+Select a bus and one or more available seats; enter 
+fictional passenger details and display total fare. 
+Reject missing fields, identical origin/destination, 
+past dates and unavailable seats. Show accessible 
+messages. 
+Generate a unique booking reference and display 
+route, operator, date, departure time, seats and 
+total fare. 
+List saved bookings and support cancellation with 
+confirmation; release cancelled seats in the same 
+browser. 
+Retain bookings after refreshing the same browser 
+using localStorage; handle invalid stored data. 
+Display release version and a clearly defined status 
+indicator. 
+Verify functionality at mobile, tablet and desktop 
+widths. 
+Suggested repository organization 
+index.html, css/, js/, assets/, data/, tests/, infra/, .github/workflows/, monitoring/, docs/ and README.md. 
+Teams may choose equivalent structures. 
+Baseline acceptance tests 
+Verify HTTP 200 for the page and required assets; search results; successful booking; rejected invalid input; 
+persisted booking after reload; cancellation; no unexpected JavaScript exceptions; successful deployment 
+verification. 
+Participant case study  "  3 
+ROUTERIDE  /  ENGINEERING PROJECT 
+4. Infrastructure and deployment 
+Use Terraform to provision EC2 and exactly three S3 buckets in the approved sandbox. EC2 hosts the website; 
+S3 supports releases, recovery and evidence. Use pre-provisioned networking if creation is restricted. 
+Resource 
+Requirement 
+VPC, subnet, route, internet gateway 
+EC2 and EBS 
+Security group 
+Three S3 buckets 
+AWS access (provided) 
+Terraform state 
+Use approved existing network resources or 
+provision them with Terraform if permitted. 
+Small approved Linux instance; install Nginx and 
+required monitoring agents. 
+Permit necessary web traffic; restrict management 
+and telemetry access to authorized paths. 
+1. Release artifacts: version-labelled application 
+ZIPs. 2. Recovery: copies of verified releases and 
+manifests. 3. Evidence: sanitized logs, Grafana 
+exports and test reports. Use unique names and 
+private access; enable versioning if permitted. 
+Use existing sandbox permissions and approved 
+credentials or roles provided by the administrator. 
+No IAM changes required. 
+Protect state and credentials; coordinate shared 
+state and document plan/apply/destroy. 
+Deployment flow 
+VS Code � feature branches � develop � reviewed PR to main � GitHub Actions � validate/package � S3 
+release bucket � EC2 deployment � smoke tests � recovery/evidence buckets. 
+Implementation expectations 
+" Use administrator-approved AWS credentials and deployment access. Report missing access to the 
+trainer; no IAM or OIDC changes are required. 
+" Upload every package to the release bucket. Copy verified packages and manifests to recovery; archive 
+sanitized run evidence in the evidence bucket. 
+" Use the network and telemetry access paths approved for the sandbox. Do not expose raw collector or 
+exporter ports publicly. 
+" Keep infrastructure changes reviewed separately from routine application deployments; capture 
+Terraform outputs and verify resource creation. 
+Branching and CI/CD 
+Use feature/bus-directory, feature/seat-booking, feature/observability, feature/infrastructure, develop, main 
+and hotfix/booking-failure. Demonstrate reviewed PRs, meaningful commits and conflict resolution. Run 
+syntax and browser checks on PRs; on main, package, upload, deploy and verify. Distinguish failed verification 
+from failed file transfer. 
+Participant case study  "  4 
+ROUTERIDE  /  ENGINEERING PROJECT 
+5. Release 1  baseline 
+Release v1.0.0 must be functional before CR-001 begins. Deploy using GitHub Actions, verify the site from a 
+browser and record the commit SHA, artifact version, pipeline run and deployment time. Establish a 
+repeatable test workload and capture a healthy monitoring baseline. 
+6. Observability requirements 
+Signal 
+Collection and expected evidence 
+Infrastructure metrics 
+HTTP availability 
+HTTP traffic and errors 
+Browser telemetry 
+Traces 
+Deployment evidence 
+Load testing 
+Node Exporter � Prometheus: CPU, memory, disk 
+and network. 
+Blackbox Exporter � Prometheus: probe success 
+and probe duration. 
+Nginx access logs � Alloy � Loki; derive request 
+rate, status distribution and latency where logged. 
+Faro or equivalent instrumentation: uncaught 
+exceptions, page load timings, booking attempts 
+and outcomes; send via authorized collector. 
+Instrument browser operations and export to 
+Tempo: search, validation, seat selection, local 
+storage and confirmation. No backend spans 
+expected. 
+GitHub Actions logs, release ID and verification 
+result; import deployment events for Grafana 
+annotations or a log panel. 
+k6 or equivalent, targeting only the approved EC2 
+URL; record traffic, duration and response times. 
+Local Grafana connectivity 
+Run Grafana and the supporting data stores locally. Connect Grafana to Prometheus, Loki and Tempo. Use an 
+administrator-approved tunnel or collector for remote metrics, logs and traces. A browser on another device 
+cannot send telemetry to the trainers localhost without a reachable ingestion path. Validate collection 
+before the incident exercise and report any access blocker to the trainer. 
+Required dashboards 
+Include CPU, memory, disk, network, website uptime, request rate, HTTP 4xx/5xx, P95 HTTP latency, browser 
+page load time, JavaScript exceptions, booking success/failure, log search, trace view and release 
+annotations. Actual measurements must be used, not hardcoded UI counters. 
+Participant case study  "  5 
+ROUTERIDE  /  ENGINEERING PROJECT 
+7. Monitoring targets and alerts 
+The following are proposed lab targets. Use a documented observation window and minimum sample count; 
+short lab measurements do not establish a monthly SLA. 
+Indicator 
+Target / alert condition 
+Website availability 
+Booking success 
+HTTP server errors 
+HTTP P95 latency 
+CPU 
+Memory 
+Disk 
+Deployment 
+SLO e99.9%; alert after two consecutive failed 
+probes 
+SLO e99% of valid attempts; alert if failures exceed 
+5% with at least 20 attempts in 5 minutes 
+SLO <1% of requests; monitor 5xx separately from 
+browser failures 
+Target <500 ms; alert above 500 ms for 2 minutes 
+Alert above 80% for 2 minutes 
+Alert above 85% for 2 minutes 
+Alert above 80% 
+Notify on any failed post-deployment verification 
+Operational evidence 
+" Configure at least one working notification channel. Demonstrate an alert entering firing and resolved 
+states. 
+" Record sample counts, metric units, observation period, release version and test load. 
+" Explain the difference between a successful HTTP probe and a successful business transaction. 
+" Calculate booking success rate using successful valid booking attempts divided by all valid attempts. 
+Exclude expected validation rejections from unexpected failure counts. 
+8. Sandbox access and project boundaries 
+" IAM policy creation, IAM role configuration, OIDC setup and formal security or resilience assessments are 
+outside participant scope. 
+" Use existing AWS permissions and approved resources. If Terraform or the pipeline encounters 
+AccessDenied, capture the error and contact the trainer for an approved alternative. 
+" Use only the permitted network configuration and deployment access. Do not place credentials in source 
+code. 
+" Use fictional data only. Follow sandbox cost limits and remove project resources after assessment where 
+permitted. 
+Participant case study  "  6 
+ROUTERIDE  /  ENGINEERING PROJECT 
+9. Change request CR-001 
+Field 
+Details 
+Requested by 
+Priority 
+Release 
+Title 
+Business objective 
+Transport Operations Manager 
+High 
+v2.0.0 
+Enhanced bus search, seat selection and fare 
+calculation 
+Improve trip selection and prevent duplicate seat 
+reservations 
+New functional requirements 
+" Add bus type and fare range filters, and sort results by departure time or lowest fare. 
+" Display remaining seats and dynamically update the seat map for the selected bus and journey date. 
+" Calculate total fare for selected seats, including a fixed fictional service fee; display an itemized summary. 
+" Prevent duplicate seat reservations for the same bus, journey date and seat within the same browser. 
+Incident simulation 
+Introduce a controlled JavaScript runtime defect in the booking workflow on the isolated lab release. The 
+defect must pass basic syntax validation but cause a valid booking attempt to fail. Deploy the defective 
+release only in the approved training environment. Run the post-deployment browser smoke test, capture 
+the failed verification job and show that the home page can still return HTTP 200. Do not weaken normal 
+production quality gates; the exercise may use a dedicated incident environment. 
+Separately run a bounded load test against the owned EC2 website to observe CPU and latency under 
+increased traffic. A browser-side JavaScript exception does not inherently raise EC2 CPU or HTTP 5xx. Start 
+with low traffic, increase only within the sandbox limits, stop if unsafe or costly, and record the actual 
+observed response. If CPU remains low, document the result rather than fabricate a spike. 
+Expected incident evidence 
+" Booking confirmation fails; browser exception and failed booking event appear in telemetry; trace 
+identifies the failed step. 
+" GitHub Actions deployment verification fails even though artifact deployment completed. 
+" Grafana shows degraded transaction success, and any load-related resource or latency changes; capture 
+alerts when thresholds are met. 
+" Record incident start time, affected release, symptoms, impact and investigation findings. 
+Participant case study  "  7 
+ROUTERIDE  /  ENGINEERING PROJECT 
+10. Corrective release and incident closure 
+Create hotfix/booking-failure, diagnose the runtime defect, implement the correction, add regression 
+coverage, obtain a reviewed PR and deploy v2.0.1 through GitHub Actions. Do not edit live EC2 files manually. 
+If immediate recovery is required, redeploy the previous verified package from the recovery bucket through 
+the approved pipeline, then deliver the corrected release. 
+Recovery acceptance criteria 
+" Original and CR-001 functionality works; valid bookings succeed and duplicate seat reservations are 
+rejected. 
+" Post-deployment smoke tests and CI/CD run pass; browser exceptions stop for the corrected workflow. 
+" Repeat the baseline workload, compare actual performance, stop stress traffic and confirm alerts 
+recover. 
+" Record any genuine performance remediation separately; reduced load alone is not proof of a code-level 
+performance fix. 
+Illustrative comparison (replace with actual measurements) 
+Indicator 
+v1.0.0 
+v2.0.0 
+v2.0.1 
+HTTP probe 
+Pass 
+Pass 
+Pass 
+Booking success 
+CPU (different loads) 
+HTTP P95 
+Unexpected JS errors 
+Verification 
+Alerts 
+100% 
+18% 
+186 ms 
+0 
+Pass 
+Normal 
+0% 
+86% 
+1,840 ms 
+Observed 
+Fail 
+Firing if breached 
+100% 
+21% 
+195 ms 
+0 in retest 
+Pass 
+Resolved 
+Incident report 
+Include incident ID, severity, start and recovery times, impact, evidence, release/commit IDs, root cause, 
+separate load-test findings, remediation, regression tests, preventive actions, owners and closure approval. 
+Maintain the change record and a basic configuration inventory (EC2, S3, network, application version and 
+monitoring components). 
+Participant case study  "  8 
+ROUTERIDE  /  ENGINEERING PROJECT 
+11. Team responsibilities and milestones 
+Role 
+Responsibilities 
+Member 1  UI developer 
+Member 2  JS developer 
+Member 3  Cloud engineer 
+Member 4  DevOps engineer 
+Member 5  SRE engineer 
+Home, bus results, seat map, responsive design and 
+accessibility. 
+Booking, validation, persistence, change request 
+and tests. 
+Terraform, networking, EC2, S3 and cleanup within 
+approved permissions. 
+Branches, PRs, CI/CD, release artifacts and rollback. 
+Telemetry, Grafana, alerts, load tests and incident 
+report. 
+All members must contribute meaningful commits, review another members work and participate in incident 
+recovery. 
+Implementation milestones 
+Stage 
+Completion evidence 
+1. Design and development 
+2. Provision and deploy 
+3. Establish monitoring 
+4. Implement CR-001 
+5. Investigate and recover 
+6. Demonstrate and close 
+Working local UI, agreed requirements, branches 
+and tests. 
+Terraform resources, S3 package, EC2 URL, 
+successful v1.0.0 pipeline. 
+Local Grafana data sources, healthy baseline, alerts 
+and traces. 
+Reviewed change, controlled defective v2.0.0, failed 
+verification and telemetry. 
+Incident report, hotfix PR, successful v2.0.1 and 
+recovery comparison. 
+Evidence pack, final demonstration and cleanup 
+confirmation. 
+Participant case study  "  9 
+ROUTERIDE  /  ENGINEERING PROJECT 
+12. Submission and evaluation 
+Required deliverables 
+" GitHub repository with README, source code, tests, Terraform and GitHub Actions workflows; individual 
+contribution evidence. Include Terraform definitions for all three S3 buckets. 
+" Working EC2 URL and evidence of all three S3 buckets, their contents, Terraform plan/apply and AWS 
+resources. 
+" PR reviews, merge conflict resolution and three release pipeline records (success, failed verification, 
+success). 
+" Grafana dashboard export and screenshots; actual metrics, logs, traces, alert notifications and 
+baseline/incident/recovery comparison. Archive sanitized evidence in the evidence bucket. 
+" CR-001 record, incident report, root cause analysis, regression tests and recovery evidence. 
+" Final demonstration and resource cleanup evidence. 
+Assessment rubric 
+Assessment area 
+Marks 
+Front-end functionality and design 
+15 
+Vibe coding and generated code validation 
+Git collaboration 
+Terraform and AWS infrastructure 
+GitHub Actions CI/CD 
+Grafana dashboards, logs, metrics and traces 
+Change request and incident simulation 
+Root cause analysis and service recovery 
+Total 
+5 
+10 
+15 
+15 
+20 
+10 
+10 
+100 
+Final demonstration 
+Present the working application, infrastructure, initial pipeline and baseline dashboard. Demonstrate CR-001, 
+failed verification, telemetry and controlled load. Explain the root cause, show the reviewed hotfix and 
+successful automated redeployment, and verify recovery. Each participant must explain their contribution. 
+Participant case study  "  10  
