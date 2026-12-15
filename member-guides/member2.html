@@ -12,7 +12,37 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1c2735;backgrou
 <header><p>Five-Member Engineering Project</p><h1>Member 2: JavaScript and Booking Developer Guide</h1><p>Search, validation, seat state, fare, localStorage, cancellation and Playwright testing.</p></header>
 <main>
 <section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>js/booking.js<br>tests/smoke.spec.js<br>package.json<br>playwright.config.js</div><div class="card"><strong>Branch</strong><br><code>feature/seat-booking</code></div><div class="card"><strong>Shared UI contract</strong><br>Member 1 owns IDs and visible elements</div></div><p>Implement browser-only business logic. Do not create a server, database or real payment flow.</p></section>
-<section><h2>2. Data Contracts</h2><h3>localStorage keys</h3><table><tr><th>Key</th><th>Value</th></tr><tr><td><code>routeride_bookings_v1</code></td><td>Array of booking objects</td></tr><tr><td><code>routeride_seat_state_v1</code></td><td>Object mapping bus/date/seat availability</td></tr><tr><td><code>routeride_release_version</code></td><td><code>v1.0.0</code></td></tr></table><h3>Booking object</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>{
+<section><h2>2. Git Branch Creation - Member 2</h2>
+<h3>Initial repository setup</h3><pre><code>git --version
+git config --global user.name "Your Name"
+git config --global user.email "your-email@example.com"
+git clone &lt;REPOSITORY_URL&gt;
+cd RouteRide
+git switch main
+git pull origin main
+git switch -c develop
+git push -u origin develop</code></pre>
+<h3>v1.0.0 booking baseline branch</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/seat-booking
+git push -u origin feature/seat-booking
+# Work only in js/booking.js, tests/smoke.spec.js, package.json and playwright.config.js</code></pre>
+<h3>v2.0.0 CR-001 branch - start only after Gate 1</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/seat-booking
+git push -u origin feature/seat-booking
+# Add filtering, sorting, dynamic seats, service fee and duplicate-seat protection.</code></pre>
+<h3>v2.0.1 hotfix branch - start only after Gate 2</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git push -u origin hotfix/booking-failure</code></pre>
+<h3>Synchronize the feature branch</h3><pre><code>git fetch origin
+git switch feature/seat-booking
+git merge origin/develop
+npm test
+git push</code></pre>
+</section>
+<section><h2>3. Data Contracts</h2><h3>localStorage keys</h3><table><tr><th>Key</th><th>Value</th></tr><tr><td><code>routeride_bookings_v1</code></td><td>Array of booking objects</td></tr><tr><td><code>routeride_seat_state_v1</code></td><td>Object mapping bus/date/seat availability</td></tr><tr><td><code>routeride_release_version</code></td><td><code>v1.0.0</code></td></tr></table><h3>Booking object</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>{
   bookingReference, busId, journeyDate, origin, destination,
   operator, departure, arrival, selectedSeats, passenger,
   fare, status, createdAt

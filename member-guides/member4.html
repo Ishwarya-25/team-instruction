@@ -12,7 +12,37 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#20252e;backgrou
 <header><p>Five-Member Engineering Project</p><h1>Member 4: DevOps and CI/CD Guide</h1><p>Git collaboration, Pull Requests, GitHub Actions, release packaging, deployment evidence and recovery.</p></header>
 <main>
 <section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>.github/workflows/pr-check.yml<br>.github/workflows/deploy.yml<br>README.md<br>FLOW.md</div><div class="card"><strong>Branch</strong><br><code>feature/cicd-pipeline</code> or assigned integration branch</div><div class="card"><strong>Coordination</strong><br>All five members</div></div><p>Do not weaken production quality gates. Record artifact transfer and browser verification as separate outcomes.</p></section>
-<section><h2>2. Branch and Collaboration Setup</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch main
+<section><h2>2. Git Branch Creation - Member 4</h2>
+<h3>Initial repository setup</h3><pre><code>git --version
+git config --global user.name "Your Name"
+git config --global user.email "your-email@example.com"
+git clone &lt;REPOSITORY_URL&gt;
+cd RouteRide
+git switch main
+git pull origin main
+git switch -c develop
+git push -u origin develop</code></pre>
+<h3>v1.0.0 CI/CD branch</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/cicd-pipeline
+git push -u origin feature/cicd-pipeline
+# Work in .github/workflows, README.md and FLOW.md.</code></pre>
+<h3>v2.0.0 incident pipeline branch - start only after Gate 1</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/cicd-pipeline
+git push -u origin feature/cicd-pipeline
+# Update CR-001 validation and isolated incident deployment workflow.</code></pre>
+<h3>v2.0.1 hotfix branch - start only after Gate 2</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git push -u origin hotfix/booking-failure</code></pre>
+<h3>Synchronize the CI/CD branch</h3><pre><code>git fetch origin
+git switch feature/cicd-pipeline
+git merge origin/develop
+npm test
+git push</code></pre>
+</section>
+<section><h2>3. Branch and Collaboration Setup</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch main
 git pull origin main
 git switch -c develop
 git push -u origin develop

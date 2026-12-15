@@ -12,7 +12,36 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#162033;backgrou
 <header><p>Five-Member Engineering Project</p><h1>Member 1: UI Developer Implementation Guide</h1><p>RouteRide - Home, search, bus directory, seat map, passenger form, confirmation, history and responsive UI.</p></header>
 <main>
 <section><h2>1. Project Overview and Responsibility</h2><p>Build the complete v1.0.0 browser interface using HTML, CSS and vanilla JavaScript. You own the visible experience and must integrate with Member 2's booking module. This guide is documentation only; create the project files listed below only when the team reaches the corresponding implementation stage.</p><div class="grid"><div class="card"><strong>Assigned files</strong><br>index.html<br>css/styles.css<br>js/app.js<br>data/buses.json</div><div class="card"><strong>Branch</strong><br><code>feature/bus-directory</code></div><div class="card"><strong>Dependencies</strong><br>Member 2 DOM and booking contracts</div></div></section>
-<section><h2>2. Shared DOM Contract</h2><table><tr><th>Purpose</th><th>Required ID</th></tr><tr><td>Search form</td><td><code>search-form</code></td></tr><tr><td>Origin</td><td><code>origin</code></td></tr><tr><td>Destination</td><td><code>destination</code></td></tr><tr><td>Journey date</td><td><code>journey-date</code></td></tr><tr><td>Bus results</td><td><code>bus-results</code></td></tr><tr><td>Seat map</td><td><code>seat-map</code></td></tr><tr><td>Passenger form</td><td><code>passenger-form</code></td></tr><tr><td>Fare summary</td><td><code>fare-summary</code></td></tr><tr><td>Confirmation</td><td><code>confirmation</code></td></tr><tr><td>Booking history</td><td><code>booking-history</code></td></tr><tr><td>Validation messages</td><td><code>search-message</code>, <code>booking-message</code></td></tr></table></section>
+<section><h2>2. Git Branch Creation - Member 1</h2>
+<h3>Initial repository setup</h3><pre><code>git --version
+git config --global user.name "Your Name"
+git config --global user.email "your-email@example.com"
+git clone &lt;REPOSITORY_URL&gt;
+cd RouteRide
+git switch main
+git pull origin main
+git switch -c develop
+git push -u origin develop</code></pre>
+<h3>v1.0.0 UI baseline branch</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/bus-directory
+git push -u origin feature/bus-directory
+# Work only in index.html, css/styles.css, js/app.js and data/buses.json</code></pre>
+<h3>v2.0.0 CR-001 branch - start only after Gate 1</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/bus-directory
+git push -u origin feature/bus-directory
+# Update the UI for CR-001 filters, sorting and itemized fare.</code></pre>
+<h3>v2.0.1 hotfix branch - start only after Gate 2</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git push -u origin hotfix/booking-failure</code></pre>
+<h3>Keep the branch synchronized</h3><pre><code>git fetch origin
+git switch feature/bus-directory
+git merge origin/develop
+# Resolve conflicts, run npm test, then push the branch.</code></pre>
+</section>
+<section><h2>3. Shared DOM Contract</h2><table><tr><th>Purpose</th><th>Required ID</th></tr><tr><td>Search form</td><td><code>search-form</code></td></tr><tr><td>Origin</td><td><code>origin</code></td></tr><tr><td>Destination</td><td><code>destination</code></td></tr><tr><td>Journey date</td><td><code>journey-date</code></td></tr><tr><td>Bus results</td><td><code>bus-results</code></td></tr><tr><td>Seat map</td><td><code>seat-map</code></td></tr><tr><td>Passenger form</td><td><code>passenger-form</code></td></tr><tr><td>Fare summary</td><td><code>fare-summary</code></td></tr><tr><td>Confirmation</td><td><code>confirmation</code></td></tr><tr><td>Booking history</td><td><code>booking-history</code></td></tr><tr><td>Validation messages</td><td><code>search-message</code>, <code>booking-message</code></td></tr></table></section>
 <section><h2>3. Software and Folder Setup</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>node --version
 npm --version
 git --version
