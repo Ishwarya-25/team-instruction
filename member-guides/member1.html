@@ -5,6 +5,7 @@
 <title>RouteRide - Member 1 UI Developer Guide</title>
 <style>
 body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#162033;background:#f4f7fb}header{background:#12372a;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dce4eb;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#12372a;border-bottom:2px solid #dfe8e3;padding-bottom:8px}.badge{background:#f6c85f;color:#2e2a1d;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #2f7d67;padding:12px;background:#f7faf8}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#edf3f0}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}a{color:#0b6654}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}table{font-size:13px}}
+.code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:44px}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:hover{background:#eef4ef}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -12,15 +13,15 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#162033;backgrou
 <main>
 <section><h2>1. Project Overview and Responsibility</h2><p>Build the complete v1.0.0 browser interface using HTML, CSS and vanilla JavaScript. You own the visible experience and must integrate with Member 2's booking module. This guide is documentation only; create the project files listed below only when the team reaches the corresponding implementation stage.</p><div class="grid"><div class="card"><strong>Assigned files</strong><br>index.html<br>css/styles.css<br>js/app.js<br>data/buses.json</div><div class="card"><strong>Branch</strong><br><code>feature/bus-directory</code></div><div class="card"><strong>Dependencies</strong><br>Member 2 DOM and booking contracts</div></div></section>
 <section><h2>2. Shared DOM Contract</h2><table><tr><th>Purpose</th><th>Required ID</th></tr><tr><td>Search form</td><td><code>search-form</code></td></tr><tr><td>Origin</td><td><code>origin</code></td></tr><tr><td>Destination</td><td><code>destination</code></td></tr><tr><td>Journey date</td><td><code>journey-date</code></td></tr><tr><td>Bus results</td><td><code>bus-results</code></td></tr><tr><td>Seat map</td><td><code>seat-map</code></td></tr><tr><td>Passenger form</td><td><code>passenger-form</code></td></tr><tr><td>Fare summary</td><td><code>fare-summary</code></td></tr><tr><td>Confirmation</td><td><code>confirmation</code></td></tr><tr><td>Booking history</td><td><code>booking-history</code></td></tr><tr><td>Validation messages</td><td><code>search-message</code>, <code>booking-message</code></td></tr></table></section>
-<section><h2>3. Software and Folder Setup</h2><pre><code>node --version
+<section><h2>3. Software and Folder Setup</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>node --version
 npm --version
 git --version
 mkdir -p css js data
 npm init -y
 npm install --save-dev @playwright/test http-server
-npx playwright install</code></pre><p>Do not add React, a backend framework or a booking API. Use static JSON and localStorage.</p></section>
+npx playwright install</code></pre></div></div><p>Do not add React, a backend framework or a booking API. Use static JSON and localStorage.</p></section>
 <section><h2>Section A - v1.0.0 Baseline <span class="badge">Current gate</span></h2><h3>Implementation steps</h3><ol><li>Create the page shell and navigation: Home, Bus Search, My Bookings, About.</li><li>Add a route search form with origin, destination and future date inputs.</li><li>Create at least six fictional services in <code>data/buses.json</code>.</li><li>Render bus cards and a no-results state from the JSON fetch.</li><li>Create a seat map, legend, passenger form, fare summary and confirmation region.</li><li>Create My Bookings cards with a confirmed cancellation control.</li><li>Use labelled inputs, accessible live regions, visible focus and a skip link.</li><li>Make all layouts usable at 375x667, 768x1024 and 1440x900.</li></ol>
-<h3>Minimum index structure</h3><pre><code>&lt;header&gt;... navigation ...&lt;/header&gt;
+<h3>Minimum index structure</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;header&gt;... navigation ...&lt;/header&gt;
 &lt;main&gt;
   &lt;section id="home"&gt;... hero and search form ...&lt;/section&gt;
   &lt;section id="bus-search"&gt;
@@ -34,9 +35,9 @@ npx playwright install</code></pre><p>Do not add React, a backend framework or a
     &lt;div id="confirmation"&gt;&lt;/div&gt;
   &lt;/section&gt;
   &lt;section id="bookings"&gt;&lt;div id="booking-history"&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;/main&gt;</code></pre>
-<h3>Bus JSON example</h3><pre><code>{"busId":"RR101","operator":"Indian Horizon Travels","busType":"AC Sleeper","origin":"Hyderabad","destination":"Bengaluru","departure":"22:00","arrival":"06:30","fare":950,"availableSeats":18,"seatLayout":["1A","1B","2A","2B"]}</code></pre>
-<h3>UI initialization pattern</h3><pre><code>async function loadBuses() {
+&lt;/main&gt;</code></pre></div></div>
+<h3>Bus JSON example</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>{"busId":"RR101","operator":"Indian Horizon Travels","busType":"AC Sleeper","origin":"Hyderabad","destination":"Bengaluru","departure":"22:00","arrival":"06:30","fare":950,"availableSeats":18,"seatLayout":["1A","1B","2A","2B"]}</code></pre></div></div>
+<h3>UI initialization pattern</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>async function loadBuses() {
   const response = await fetch('data/buses.json');
   if (!response.ok) throw new Error('Bus data unavailable');
   return response.json();
@@ -47,19 +48,19 @@ async function initialize() {
   window.routerideApp.setBuses(buses);
 }
 
-document.addEventListener('DOMContentLoaded', initialize);</code></pre>
-<h3>Baseline validation</h3><pre><code>npm run validate:js
+document.addEventListener('DOMContentLoaded', initialize);</code></pre></div></div>
+<h3>Baseline validation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
-npm test</code></pre><p class="warn">Do not mark v1.0.0 complete until every screen and responsive viewport is tested and reviewed. Complete all member tasks and Gate 1 approval before any v2.0.0 work.</p></section>
+npm test</code></pre></div></div><p class="warn">Do not mark v1.0.0 complete until every screen and responsive viewport is tested and reviewed. Complete all member tasks and Gate 1 approval before any v2.0.0 work.</p></section>
 <section><h2>Section B - v2.0.0 CR-001 <span class="badge">Blocked until Gate 1</span></h2>
 <h3>Gate 1 entry check</h3><p>Do not begin: v1.0.0 tag must exist, FR-01–FR-10 tests must pass, the baseline is deployed, and all five member approvals must be recorded. Start from <code>develop</code>.</p>
-<pre><code>git switch develop
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/bus-directory
 # Verify baseline before editing
-npm test</code></pre>
+npm test</code></pre></div></div>
 <h3>Full UI implementation</h3><ol><li>Add bus type and fare range controls beside the search form.</li><li>Add departure-time and lowest-fare sort controls.</li><li>Add result count and dynamic remaining-seat text to every bus card.</li><li>Render the seat map only after the selected bus and journey date are both valid.</li><li>Show base fare, seat count, CR-001 fictional fee and total together.</li><li>Clearly display duplicate-seat and unavailable-seat errors.</li><li>Preserve every v1.0.0 screen and navigation item.</li></ol>
-<h3>Required HTML additions</h3><pre><code>&lt;label for="bus-type-filter"&gt;Bus type&lt;/label&gt;
+<h3>Required HTML additions</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;label for="bus-type-filter"&gt;Bus type&lt;/label&gt;
 &lt;select id="bus-type-filter"&gt;&lt;option value=""&gt;All types&lt;/option&gt;&lt;/select&gt;
 &lt;label for="fare-filter"&gt;Maximum fare&lt;/label&gt;
 &lt;input id="fare-filter" type="number" min="0" step="50" placeholder="Maximum fare"&gt;
@@ -70,8 +71,8 @@ npm test</code></pre>
   &lt;option value="fare"&gt;Lowest fare&lt;/option&gt;
 &lt;/select&gt;
 &lt;div id="fare-itemization" aria-live="polite"&gt;&lt;/div&gt;
-&lt;div id="remaining-seats" aria-live="polite"&gt;&lt;/div&gt;</code></pre>
-<h3>Update app.js for CR-001</h3><pre><code>function applyCr001Filters(list) {
+&lt;div id="remaining-seats" aria-live="polite"&gt;&lt;/div&gt;</code></pre></div></div>
+<h3>Update app.js for CR-001</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function applyCr001Filters(list) {
   const type=document.querySelector('#bus-type-filter').value;
   const fareLimit=Number(document.querySelector('#fare-filter').value || 0);
   const sort=document.querySelector('#bus-sort').value;
@@ -85,51 +86,51 @@ function renderRemainingSeats(bus,date,bookedCount) {
   const remaining=Math.max(0,bus.availableSeats-bookedCount);
   document.querySelector('#remaining-seats').textContent=`${remaining} seats remaining for ${date}`;
 }
-</code></pre>
-<h3>CR-001 test commands</h3><pre><code>npm run validate:js
+</code></pre></div></div>
+<h3>CR-001 test commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npm test
 npx playwright test tests/smoke.spec.js --grep "CR-001"
-# Capture desktop and mobile screenshots</code></pre>
+# Capture desktop and mobile screenshots</code></pre></div></div>
 <h3>Exit Gate 2</h3><p>Do not proceed until filter/sort UI, dynamic seat display, itemized fare, duplicate-seat feedback, baseline regressions and incident evidence are reviewed. The controlled defect belongs only in the isolated training deployment.</p><h3>CR-001 UI checklist</h3><div class="check"><label><input type="checkbox"> Bus type filter</label><br><label><input type="checkbox"> Fare range filter</label><br><label><input type="checkbox"> Departure-time sort</label><br><label><input type="checkbox"> Lowest-fare sort</label><br><label><input type="checkbox"> Dynamic remaining seats</label><br><label><input type="checkbox"> Date and bus-specific seat map</label><br><label><input type="checkbox"> Base fare, seats, fee and total</label></div></section>
 <section><h2>Section C - v2.0.1 Hotfix and Recovery <span class="badge">Blocked until Gate 2</span></h2>
-<h3>Gate 2 entry and reproduction</h3><pre><code>git switch develop
+<h3>Gate 2 entry and reproduction</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
 # Reproduce only in approved environment
 npm test
-</code></pre>
+</code></pre></div></div>
 <h3>UI investigation and correction steps</h3><ol><li>Use the actual browser exception and failed booking evidence.</li><li>Verify whether the UI suppresses, mislabels or omits the failure.</li><li>Correct only UI defects identified by evidence.</li><li>Add clear states for successful booking, validation rejection, unavailable/duplicate seat and unexpected failure.</li><li>Preserve filters, sorting, remaining seats and itemized fare.</li><li>Do not invent or change a root cause.</li></ol>
-<h3>Regression commands</h3><pre><code>npm run validate:js
+<h3>Regression commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npm test
 npx playwright test --grep "v1|baseline|FR-"
 npx playwright test --grep "CR-001"
-# Capture recovery screenshots at 375×667, 768×1024 and 1440×900</code></pre>
-<h3>Submit hotfix</h3><pre><code>git add index.html css/styles.css js/app.js
+# Capture recovery screenshots at 375×667, 768×1024 and 1440×900</code></pre></div></div>
+<h3>Submit hotfix</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git add index.html css/styles.css js/app.js
 git diff --cached --stat
 git commit -m "fix(ui): correct booking failure recovery behavior"
 git push -u origin hotfix/booking-failure
-</code></pre>
-<p><strong>Gate 3 exit:</strong> valid booking succeeds, duplicate-seat protection remains, baseline and CR-001 screens work, no unexpected UI exception appears, and screenshots/pipeline evidence are approved.</p><pre><code>git switch develop
+</code></pre></div></div>
+<p><strong>Gate 3 exit:</strong> valid booking succeeds, duplicate-seat protection remains, baseline and CR-001 screens work, no unexpected UI exception appears, and screenshots/pipeline evidence are approved.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
 # apply only reviewed UI corrections
 npm test
 git add index.html css/styles.css js/app.js
 git commit -m "fix(ui): clarify booking failure recovery"
-git push -u origin hotfix/booking-failure</code></pre></section>
-<section><h2>4. Git and Pull Request Process</h2><pre><code>git switch develop
+git push -u origin hotfix/booking-failure</code></pre></div></div></section>
+<section><h2>4. Git and Pull Request Process</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/bus-directory
 # edit assigned UI files
 git add index.html css/styles.css js/app.js data/buses.json
 git commit -m "feat(ui): implement baseline RouteRide interface"
-git push -u origin feature/bus-directory</code></pre><p>Open a Pull Request into <code>develop</code>. Request review from Member 2 or Member 4. Include desktop and mobile screenshots, FR coverage and test commands.</p></section>
+git push -u origin feature/bus-directory</code></pre></div></div><p>Open a Pull Request into <code>develop</code>. Request review from Member 2 or Member 4. Include desktop and mobile screenshots, FR coverage and test commands.</p></section>
 <section><h2>5. Troubleshooting</h2><table><tr><th>Symptom</th><th>Check</th><th>Corrective action</th></tr><tr><td>Bus JSON does not load</td><td>Browser Network panel</td><td>Verify path and valid JSON syntax.</td></tr><tr><td>Seat button cannot be selected</td><td>Element and disabled state</td><td>Confirm booking.js events and unavailable-seat state.</td></tr><tr><td>Layout overflows</td><td>375px viewport</td><td>Use grid/min-width constraints and test long text.</td></tr><tr><td>Confirmation is blank</td><td>Console and DOM IDs</td><td>Verify the shared container IDs and booking return object.</td></tr></table></section>
 <section><h2>6. Completion Checklist and Viva</h2><div class="check"><label><input type="checkbox"> Four assigned files implemented</label><br><label><input type="checkbox"> Six or more bus services render</label><br><label><input type="checkbox"> Search and no-results states work</label><br><label><input type="checkbox"> Seat map and passenger form work</label><br><label><input type="checkbox"> Confirmation and cancellation work</label><br><label><input type="checkbox"> Three target viewports have no overflow</label><br><label><input type="checkbox"> Baseline tests pass and PR is reviewed</label></div><h3>Viva questions</h3><ul><li>Why is <code>buses.json</code> the only bus data source?</li><li>How do labels and live regions improve accessibility?</li><li>How does the UI distinguish validation errors from booking failures?</li><li>What file and DOM contract is shared with Member 2?</li></ul></section>
 <section><h2>7. Complete Assigned-File Source Appendix - v1.0.0</h2>
-<h3>index.html</h3><pre><code>&lt;!doctype html&gt;
+<h3>index.html</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
   &lt;meta charset="utf-8"&gt;
@@ -188,14 +189,14 @@ git push -u origin feature/bus-directory</code></pre><p>Open a Pull Request into
 &lt;footer&gt;&lt;span&gt;RouteRide&lt;/span&gt;&lt;span&gt;Release v1.0.0 | Demonstration only&lt;/span&gt;&lt;/footer&gt;
 &lt;script src="js/booking.js"&gt;&lt;/script&gt;
 &lt;script src="js/app.js"&gt;&lt;/script&gt;
-&lt;/body&gt;&lt;/html&gt;</code></pre>
-<h3>css/styles.css</h3><pre><code>:root{--green:#12372a;--gold:#f6c85f;--paper:#f5f7f2;--ink:#172033;--line:#dce4df}
+&lt;/body&gt;&lt;/html&gt;</code></pre></div></div>
+<h3>css/styles.css</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>:root{--green:#12372a;--gold:#f6c85f;--paper:#f5f7f2;--ink:#172033;--line:#dce4df}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--paper)}button,input,select{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2583b6;outline-offset:2px}
 .skip-link{position:absolute;left:-999px}.skip-link:focus{left:16px;top:16px;z-index:20}.site-header{min-height:72px;padding:12px 6%;display:flex;align-items:center;gap:24px;background:var(--green);color:#fff}.brand{color:#fff;text-decoration:none;font-size:24px}.site-header nav{display:flex;gap:16px;margin-left:auto}.site-header nav a{color:#fff;text-decoration:none}.version{border:1px solid #bcd0c4;padding:6px 8px;border-radius:4px;font-family:Arial,sans-serif;font-size:12px}
 main section{max-width:1180px;margin:0 auto;padding:48px 24px}.hero{max-width:none;background:#dfeadf;display:grid;grid-template-columns:1.1fr .9fr;gap:32px}.hero h1{font-family:Arial,sans-serif;font-size:48px;line-height:1.05;margin:8px 0}.search-panel,.booking-layout form{background:#fff;padding:20px;border:1px solid var(--line);border-radius:8px}.search-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.search-panel label{font-family:Arial,sans-serif;font-weight:bold}.search-panel input,.search-panel select,.booking-layout input,.booking-layout select{width:100%;padding:11px;border:1px solid #aeb8b2;border-radius:4px}.search-panel button,.booking-layout button,.cancel-button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:4px;background:var(--green);color:#fff;font-weight:bold;cursor:pointer}.message{grid-column:1/-1;color:#a12a2a}.section-heading{display:flex;justify-content:space-between;align-items:center}.bus-grid,.booking-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.bus-card,.booking-card{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:6px;padding:16px;background:#fff}.bus-card button{width:100%;padding:10px;border:1px solid var(--green);background:#fff;color:var(--green)}.booking-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,.8fr);gap:24px}.seat-map{display:grid;grid-template-columns:repeat(4,48px);gap:8px}.seat{display:inline-grid;width:48px;height:48px;place-items:center;border-radius:4px}.seat.available{background:#eef4ef;border:1px solid #5d806d}.seat.selected{background:var(--gold)}.seat.booked{background:#cbd1cf;color:#555}.legend{display:flex;gap:8px;margin:12px 0}.legend .seat{width:auto;height:auto;padding:7px}.booking-layout form{display:grid;gap:8px}.booking-layout label{font-family:Arial,sans-serif;font-weight:bold}.bus-card,footer{font-family:Arial,sans-serif}footer{max-width:none;padding:24px 6%;display:flex;justify-content:space-between;background:var(--green);color:#fff}
 @media(max-width:768px){.site-header{flex-wrap:wrap}.site-header nav{order:3;width:100%;overflow-x:auto}.hero,.booking-layout{grid-template-columns:1fr}.hero h1{font-size:34px}.search-panel{grid-template-columns:1fr}.seat-map{grid-template-columns:repeat(4,44px)}footer{gap:12px;flex-direction:column}}
-</code></pre>
-<h3>js/app.js</h3><pre><code>let buses = [];
+</code></pre></div></div>
+<h3>js/app.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>let buses = [];
 async function startApp() {
   try {
     const response = await fetch('data/buses.json');
@@ -222,9 +223,9 @@ function renderBusList(list) {
   target.innerHTML = list.length ? list.map(bus =&gt; `&lt;article class="bus-card"&gt;&lt;h3&gt;${bus.operator}&lt;/h3&gt;&lt;p&gt;${bus.busId} | ${bus.busType}&lt;/p&gt;&lt;p&gt;${bus.origin} → ${bus.destination}&lt;/p&gt;&lt;p&gt;${bus.departure} to ${bus.arrival}&lt;/p&gt;&lt;p&gt;₹${bus.fare} | ${bus.availableSeats} seats&lt;/p&gt;&lt;button data-bus-id="${bus.busId}" type="button"&gt;Select bus&lt;/button&gt;&lt;/article&gt;`).join('') : '&lt;p&gt;No buses match this search.&lt;/p&gt;';
 }
 document.addEventListener('DOMContentLoaded', () =&gt; { startApp(); window.routeride?.init(); });
-</code></pre>
-<h3>data/buses.json</h3><pre><code>[{"busId":"RR101","operator":"Indian Horizon Travels","busType":"AC Sleeper","origin":"Hyderabad","destination":"Bengaluru","departure":"22:00","arrival":"06:30","fare":950,"availableSeats":18,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B","6A","6B"]},{"busId":"RR102","operator":"Deccan Express","busType":"AC Seater","origin":"Hyderabad","destination":"Chennai","departure":"20:30","arrival":"07:15","fare":820,"availableSeats":20,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR103","operator":"Western Sun Coaches","busType":"Volvo Multi-Axle","origin":"Mumbai","destination":"Pune","departure":"09:15","arrival":"12:45","fare":480,"availableSeats":16,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR104","operator":"Capital City Link","busType":"Non-AC Seater","origin":"Delhi","destination":"Jaipur","departure":"07:00","arrival":"12:30","fare":390,"availableSeats":24,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]},{"busId":"RR105","operator":"Blue Ridge Motors","busType":"AC Sleeper","origin":"Chennai","destination":"Coimbatore","departure":"23:15","arrival":"07:00","fare":760,"availableSeats":14,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B"]},{"busId":"RR106","operator":"River Valley Travels","busType":"AC Seater","origin":"Kolkata","destination":"Durgapur","departure":"06:45","arrival":"10:15","fare":520,"availableSeats":22,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]}]</code></pre>
-<h3>Complete baseline file and Git commands</h3><pre><code>mkdir -p css js data tests
+</code></pre></div></div>
+<h3>data/buses.json</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>[{"busId":"RR101","operator":"Indian Horizon Travels","busType":"AC Sleeper","origin":"Hyderabad","destination":"Bengaluru","departure":"22:00","arrival":"06:30","fare":950,"availableSeats":18,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B","6A","6B"]},{"busId":"RR102","operator":"Deccan Express","busType":"AC Seater","origin":"Hyderabad","destination":"Chennai","departure":"20:30","arrival":"07:15","fare":820,"availableSeats":20,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR103","operator":"Western Sun Coaches","busType":"Volvo Multi-Axle","origin":"Mumbai","destination":"Pune","departure":"09:15","arrival":"12:45","fare":480,"availableSeats":16,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR104","operator":"Capital City Link","busType":"Non-AC Seater","origin":"Delhi","destination":"Jaipur","departure":"07:00","arrival":"12:30","fare":390,"availableSeats":24,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]},{"busId":"RR105","operator":"Blue Ridge Motors","busType":"AC Sleeper","origin":"Chennai","destination":"Coimbatore","departure":"23:15","arrival":"07:00","fare":760,"availableSeats":14,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B"]},{"busId":"RR106","operator":"River Valley Travels","busType":"AC Seater","origin":"Kolkata","destination":"Durgapur","departure":"06:45","arrival":"10:15","fare":520,"availableSeats":22,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]}]</code></pre></div></div>
+<h3>Complete baseline file and Git commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>mkdir -p css js data tests
 python3 -m http.server 4173
 npm test
 git switch develop
@@ -233,19 +234,19 @@ git switch -c feature/bus-directory
 git add index.html css/styles.css js/app.js data/buses.json
 git diff --cached --stat
 git commit -m "feat(ui): complete RouteRide v1.0.0 baseline"
-git push -u origin feature/bus-directory</code></pre>
+git push -u origin feature/bus-directory</code></pre></div></div>
 <p class="warn">Gate 1 requires all five members, all FR-01–FR-10 tests, deployment and monitoring evidence. Do not edit this UI for CR-001 until Gate 1 is recorded approved.</p></section>
 <section><h2>8. Exact Release Code Plan - All Three Versions</h2>
 <h3>Release v1.0.0 - create final baseline files</h3><ol><li>Create the complete <code>index.html</code> shown in Section 7.</li><li>Create <code>css/styles.css</code> using the complete Section 7 CSS.</li><li>Create <code>js/app.js</code> using the complete Section 7 JavaScript.</li><li>Replace <code>data/buses.json</code> with all six objects from Section 7.</li><li>Run <code>python3 -m http.server 4173</code> and verify every screen.</li></ol>
-<h3>v1.0.0 file verification commands</h3><pre><code>test -s index.html
+<h3>v1.0.0 file verification commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>test -s index.html
 test -s css/styles.css
 test -s js/app.js
 test -s data/buses.json
 node -e "JSON.parse(require('fs').readFileSync('data/buses.json','utf8'))"
 npm test
-</code></pre>
+</code></pre></div></div>
 <h3>Release v2.0.0 - code changes only after Gate 1</h3><p>Add these controls immediately before <code>&lt;div id="bus-results"&gt;</code> in <code>index.html</code>.</p>
-<pre><code>&lt;form id="cr-filter-form" class="filter-panel"&gt;
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;form id="cr-filter-form" class="filter-panel"&gt;
   &lt;label for="bus-type-filter"&gt;Bus type&lt;/label&gt;
   &lt;select id="bus-type-filter"&gt;&lt;option value=""&gt;All types&lt;/option&gt;&lt;/select&gt;
   &lt;label for="fare-filter"&gt;Maximum fare&lt;/label&gt;
@@ -259,8 +260,8 @@ npm test
 &lt;/form&gt;
 &lt;div id="remaining-seats" aria-live="polite"&gt;&lt;/div&gt;
 &lt;div id="fare-itemization" aria-live="polite"&gt;&lt;/div&gt;
-</code></pre>
-<h3>Add this complete CR-001 UI controller to js/app.js</h3><pre><code>let cr001Buses=[];
+</code></pre></div></div>
+<h3>Add this complete CR-001 UI controller to js/app.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>let cr001Buses=[];
 function bindCr001Controls(){
   for(const id of ['bus-type-filter','fare-filter','bus-sort']){
     document.querySelector('#'+id)?.addEventListener('change',applyCr001Controls);
@@ -284,17 +285,17 @@ function loadCr001(){
   bindCr001Controls();
 }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(loadCr001,0));
-</code></pre>
-<h3>Release v2.0.0 verification</h3><pre><code>npm run validate:js
+</code></pre></div></div>
+<h3>Release v2.0.0 verification</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npm test
 npx playwright test --grep "CR-001"
 git add index.html css/styles.css js/app.js
 git commit -m "feat(ui): add CR-001 search and fare UI"
 git push -u origin feature/bus-directory
-</code></pre>
+</code></pre></div></div>
 <h3>Release v2.0.1 - corrected final UI code</h3><ol><li>Start only after Gate 2 approval and create <code>hotfix/booking-failure</code>.</li><li>Do not change root-cause logic guessed in the UI.</li><li>Use evidence to update only the failed confirmation or error-state block.</li><li>Add this final booking feedback function to <code>js/app.js</code>.</li></ol>
-<pre><code>function showBookingFeedback(kind,message){
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function showBookingFeedback(kind,message){
   const target=document.querySelector('#booking-message');
   if(!target)return;
   target.className=`message ${kind}`;
@@ -310,8 +311,8 @@ function showFinalConfirmation(booking){
     &lt;p&gt;Total: ₹${booking.fare}&lt;/p&gt;
     &lt;p&gt;Status: ${booking.status}&lt;/p&gt;`;
 }
-</code></pre>
-<h3>v2.0.1 final verification and release</h3><pre><code>npm run validate:js
+</code></pre></div></div>
+<h3>v2.0.1 final verification and release</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npm test
 npx playwright test --grep "CR-001|baseline|hotfix"
@@ -319,8 +320,45 @@ git add index.html css/styles.css js/app.js
 git diff --cached --stat
 git commit -m "fix(ui): restore booking confirmation recovery"
 git push -u origin hotfix/booking-failure
-</code></pre>
+</code></pre></div></div>
+</section>
+<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 1</h2>
+<h3>Replacement procedure</h3><ol><li>Create the branch for the release.</li><li>Replace <code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code> and <code>data/buses.json</code> completely.</li><li>Run the package commands after replacing each version.</li><li>Do not mix v1.0.0, v2.0.0 and v2.0.1 code in the same file.</li></ol>
+<h3>v1.0.0 - replace index.html completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;title&gt;RouteRide&lt;/title&gt;&lt;link rel="stylesheet" href="css/styles.css"&gt;&lt;/head&gt;&lt;body&gt;
+&lt;a class="skip-link" href="#main-content"&gt;Skip to main content&lt;/a&gt;
+&lt;header class="site-header"&gt;&lt;a class="brand" href="#home"&gt;Route&lt;strong&gt;Ride&lt;/strong&gt;&lt;/a&gt;&lt;nav aria-label="Primary navigation"&gt;&lt;a href="#home"&gt;Home&lt;/a&gt;&lt;a href="#bus-search"&gt;Bus Search&lt;/a&gt;&lt;a href="#bookings"&gt;My Bookings&lt;/a&gt;&lt;a href="#about"&gt;About&lt;/a&gt;&lt;/nav&gt;&lt;span id="release-version"&gt;v1.0.0&lt;/span&gt;&lt;/header&gt;
+&lt;main id="main-content"&gt;
+&lt;section id="home" class="hero"&gt;&lt;div&gt;&lt;p class="eyebrow"&gt;Fictional Indian bus routes&lt;/p&gt;&lt;h1&gt;Book Bus Tickets Across Indian Cities&lt;/h1&gt;&lt;p&gt;Find buses, choose your seat and book your journey in minutes.&lt;/p&gt;&lt;/div&gt;
+&lt;form id="search-form" class="search-panel" novalidate&gt;&lt;label for="origin"&gt;Origin&lt;/label&gt;&lt;select id="origin" required&gt;&lt;option value=""&gt;Select origin&lt;/option&gt;&lt;/select&gt;&lt;label for="destination"&gt;Destination&lt;/label&gt;&lt;select id="destination" required&gt;&lt;option value=""&gt;Select destination&lt;/option&gt;&lt;/select&gt;&lt;label for="journey-date"&gt;Journey date&lt;/label&gt;&lt;input id="journey-date" type="date" required&gt;&lt;button id="search-button" type="submit"&gt;Search Buses&lt;/button&gt;&lt;div id="search-message" role="alert" aria-live="polite"&gt;&lt;/div&gt;&lt;/form&gt;&lt;/section&gt;
+&lt;section id="bus-search"&gt;&lt;h2&gt;Available buses&lt;/h2&gt;&lt;span id="result-count"&gt;&lt;/span&gt;&lt;div id="bus-results" class="bus-grid"&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section id="booking" class="booking-layout"&gt;&lt;div&gt;&lt;h2&gt;Choose seats&lt;/h2&gt;&lt;div class="legend"&gt;&lt;span class="seat available"&gt;Available&lt;/span&gt;&lt;span class="seat selected"&gt;Selected&lt;/span&gt;&lt;span class="seat booked"&gt;Booked&lt;/span&gt;&lt;/div&gt;&lt;div id="seat-map" class="seat-map" aria-label="Seat map"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;form id="passenger-form" novalidate&gt;&lt;h2&gt;Passenger information&lt;/h2&gt;&lt;label for="full-name"&gt;Full Name&lt;/label&gt;&lt;input id="full-name" autocomplete="name" required&gt;&lt;label for="age"&gt;Age&lt;/label&gt;&lt;input id="age" type="number" min="1" max="120" required&gt;&lt;label for="gender"&gt;Gender&lt;/label&gt;&lt;select id="gender" required&gt;&lt;option value=""&gt;Select&lt;/option&gt;&lt;option&gt;Female&lt;/option&gt;&lt;option&gt;Male&lt;/option&gt;&lt;option&gt;Non-binary&lt;/option&gt;&lt;/select&gt;&lt;label for="mobile"&gt;Mobile Number&lt;/label&gt;&lt;input id="mobile" inputmode="numeric" maxlength="10" required&gt;&lt;label for="email"&gt;Email (optional)&lt;/label&gt;&lt;input id="email" type="email"&gt;&lt;div id="fare-summary"&gt;&lt;/div&gt;&lt;div id="booking-message" role="alert"&gt;&lt;/div&gt;&lt;button id="confirm-booking" type="submit"&gt;Confirm Booking&lt;/button&gt;&lt;/form&gt;&lt;/section&gt;
+&lt;section id="confirmation" aria-live="polite"&gt;&lt;/section&gt;&lt;section id="bookings"&gt;&lt;h2&gt;My Bookings&lt;/h2&gt;&lt;div id="booking-history"&gt;&lt;/div&gt;&lt;/section&gt;&lt;section id="about"&gt;&lt;h2&gt;About RouteRide&lt;/h2&gt;&lt;p&gt;Browser-local educational reservation demonstration. No real tickets or shared inventory.&lt;/p&gt;&lt;/section&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;span&gt;RouteRide&lt;/span&gt;&lt;span&gt;v1.0.0 Demonstration only&lt;/span&gt;&lt;/footer&gt;&lt;script src="js/booking.js"&gt;&lt;/script&gt;&lt;script src="js/app.js"&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</code></pre></div></div>
+<h3>v1.0.0 - replace css/styles.css completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>:root{--green:#12372a;--gold:#f6c85f;--paper:#f5f7f2;--ink:#172033;--line:#dce4df}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--paper)}button,input,select{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2583b6}.skip-link{position:absolute;left:-999px}.skip-link:focus{left:16px;top:16px}.site-header{min-height:72px;padding:12px 6%;display:flex;align-items:center;gap:24px;background:var(--green);color:#fff}.brand{color:#fff;text-decoration:none;font-size:24px}.site-header nav{display:flex;gap:16px;margin-left:auto}.site-header nav a{color:#fff;text-decoration:none}.hero{max-width:none!important;padding:48px 6%!important;background:#dfeadf;display:grid;grid-template-columns:1.1fr .9fr;gap:32px}.hero h1{font-size:48px;line-height:1.05}main section{max-width:1180px;margin:0 auto;padding:48px 24px}.search-panel,.booking-layout form{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}.search-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.search-panel input,.search-panel select,.booking-layout input,.booking-layout select{width:100%;padding:11px}.search-panel button,.booking-layout button,.cancel-button{width:100%;margin-top:12px;padding:12px;border:0;background:var(--green);color:#fff;font-weight:bold}.bus-grid,.booking-history{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.bus-card,.booking-card{border:1px solid var(--line);border-left:5px solid var(--green);padding:16px;background:#fff}.booking-layout{display:grid;grid-template-columns:1fr .8fr;gap:24px}.seat-map{display:grid;grid-template-columns:repeat(4,48px);gap:8px}.seat{display:inline-grid;width:48px;height:48px;place-items:center;border-radius:4px}.seat.available{background:#eef4ef;border:1px solid #5d806d}.seat.selected{background:var(--gold)}.seat.booked{background:#cbd1cf;color:#555}footer{padding:24px 6%;display:flex;justify-content:space-between;background:var(--green);color:#fff}@media(max-width:768px){.site-header{flex-wrap:wrap}.site-header nav{order:3;width:100%;overflow-x:auto}.hero,.booking-layout{grid-template-columns:1fr}.hero h1{font-size:34px}.search-panel{grid-template-columns:1fr}footer{flex-direction:column;gap:12px}}
+</code></pre></div></div>
+<h3>v1.0.0 - replace js/app.js completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>let buses=[];async function start(){try{const r=await fetch('data/buses.json');if(!r.ok)throw Error('Bus JSON unavailable');buses=await r.json();populateLocations();renderBuses(buses);window.routerideApp={setBuses:renderBuses};}catch(e){document.querySelector('#bus-results').textContent='Bus data could not be loaded.';}}function populateLocations(){const origins=[...new Set(buses.map(b=&gt;b.origin))].sort(),destinations=[...new Set(buses.map(b=&gt;b.destination))].sort();origins.forEach(v=&gt;document.querySelector('#origin').add(new Option(v,v)));destinations.forEach(v=&gt;document.querySelector('#destination').add(new Option(v,v)));document.querySelector('#journey-date').min=new Date().toISOString().slice(0,10);}function renderBuses(list){const target=document.querySelector('#bus-results');document.querySelector('#result-count').textContent=`${list.length} service(s)`;target.innerHTML=list.length?list.map(b=&gt;`&lt;article class="bus-card"&gt;&lt;h3&gt;${b.operator}&lt;/h3&gt;&lt;p&gt;${b.busId} | ${b.busType}&lt;/p&gt;&lt;p&gt;${b.origin} → ${b.destination}&lt;/p&gt;&lt;p&gt;${b.departure} to ${b.arrival}&lt;/p&gt;&lt;p&gt;₹${b.fare} | ${b.availableSeats} seats&lt;/p&gt;&lt;button data-bus-id="${b.busId}" type="button"&gt;Select bus&lt;/button&gt;&lt;/article&gt;`).join(''):'&lt;p&gt;No buses match this search.&lt;/p&gt;';}document.addEventListener('DOMContentLoaded',start);
+</code></pre></div></div>
+<h3>v1.0.0 - replace data/buses.json completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>[{"busId":"RR101","operator":"Indian Horizon Travels","busType":"AC Sleeper","origin":"Hyderabad","destination":"Bengaluru","departure":"22:00","arrival":"06:30","fare":950,"availableSeats":18,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B","6A","6B"]},{"busId":"RR102","operator":"Deccan Express","busType":"AC Seater","origin":"Hyderabad","destination":"Chennai","departure":"20:30","arrival":"07:15","fare":820,"availableSeats":20,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR103","operator":"Western Sun Coaches","busType":"Volvo Multi-Axle","origin":"Mumbai","destination":"Pune","departure":"09:15","arrival":"12:45","fare":480,"availableSeats":16,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR104","operator":"Capital City Link","busType":"Non-AC Seater","origin":"Delhi","destination":"Jaipur","departure":"07:00","arrival":"12:30","fare":390,"availableSeats":24,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]},{"busId":"RR105","operator":"Blue Ridge Motors","busType":"AC Sleeper","origin":"Chennai","destination":"Coimbatore","departure":"23:15","arrival":"07:00","fare":760,"availableSeats":14,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B"]},{"busId":"RR106","operator":"River Valley Travels","busType":"AC Seater","origin":"Kolkata","destination":"Durgapur","departure":"06:45","arrival":"10:15","fare":520,"availableSeats":22,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]}]</code></pre></div></div>
+<h3>v2.0.0 - replace index.html and app.js additions completely</h3><p>Replace <code>index.html</code> with v1.0.0 index above, then add these controls before <code>id="bus-results"</code>.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;form id="cr-filter-form" class="search-panel"&gt;&lt;label for="bus-type-filter"&gt;Bus type&lt;/label&gt;&lt;select id="bus-type-filter"&gt;&lt;option value=""&gt;All types&lt;/option&gt;&lt;/select&gt;&lt;label for="fare-filter"&gt;Maximum fare&lt;/label&gt;&lt;input id="fare-filter" type="number" min="0" step="50"&gt;&lt;label for="bus-sort"&gt;Sort&lt;/label&gt;&lt;select id="bus-sort"&gt;&lt;option value=""&gt;Recommended&lt;/option&gt;&lt;option value="departure"&gt;Departure time&lt;/option&gt;&lt;option value="fare"&gt;Lowest fare&lt;/option&gt;&lt;/select&gt;&lt;/form&gt;&lt;div id="remaining-seats" aria-live="polite"&gt;&lt;/div&gt;&lt;div id="fare-itemization" aria-live="polite"&gt;&lt;/div&gt;</code></pre></div></div>
+<h3>v2.0.0 - replace js/app.js completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>let buses=[],current=[];async function start(){const r=await fetch('data/buses.json');buses=await r.json();populateLocations();current=[...buses];renderBuses(current);populateTypes();bindFilters();window.routerideApp={setBuses:list=&gt;{current=list;applyFilters();}};}function populateLocations(){[...new Set(buses.map(b=&gt;b.origin))].sort().forEach(v=&gt;document.querySelector('#origin').add(new Option(v,v)));[...new Set(buses.map(b=&gt;b.destination))].sort().forEach(v=&gt;document.querySelector('#destination').add(new Option(v,v)));document.querySelector('#journey-date').min=new Date().toISOString().slice(0,10);}function populateTypes(){const s=document.querySelector('#bus-type-filter');[...new Set(buses.map(b=&gt;b.busType))].sort().forEach(v=&gt;s.add(new Option(v,v)));}function bindFilters(){['bus-type-filter','fare-filter','bus-sort'].forEach(id=&gt;document.querySelector('#'+id).addEventListener('change',applyFilters));}function applyFilters(){const type=document.querySelector('#bus-type-filter').value,limit=Number(document.querySelector('#fare-filter').value||0),sort=document.querySelector('#bus-sort').value;let r=current.filter(b=&gt;!type||b.busType===type).filter(b=&gt;!limit||b.fare&lt;=limit);if(sort==='departure')r=[...r].sort((a,b=&gt;a.departure.localeCompare(b.departure)));if(sort==='fare')r=[...r].sort((a,b=&gt;a.fare-b.fare));renderBuses(r);}function renderBuses(list){document.querySelector('#result-count').textContent=`${list.length} service(s)`;document.querySelector('#bus-results').innerHTML=list.length?list.map(b=&gt;`&lt;article class="bus-card"&gt;&lt;h3&gt;${b.operator}&lt;/h3&gt;&lt;p&gt;${b.busId} | ${b.busType}&lt;/p&gt;&lt;p&gt;${b.origin} → ${b.destination}&lt;/p&gt;&lt;p&gt;${b.departure} to ${b.arrival}&lt;/p&gt;&lt;p&gt;₹${b.fare} | ${b.availableSeats} seats&lt;/p&gt;&lt;button data-bus-id="${b.busId}"&gt;Select bus&lt;/button&gt;&lt;/article&gt;`).join(''):'&lt;p&gt;No buses match this search.&lt;/p&gt;';}document.addEventListener('DOMContentLoaded',start);
+</code></pre></div></div>
+<h3>v2.0.1 - replace index.html and js/app.js completely</h3><p>Use the v2.0.0 index and app.js above, then replace <code>js/app.js</code> with this final feedback and confirmation-safe version.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>let buses=[],current=[];async function start(){try{const r=await fetch('data/buses.json');if(!r.ok)throw Error('Bus JSON unavailable');buses=await r.json();populateLocations();current=[...buses];renderBuses(current);populateTypes();bindFilters();window.routerideApp={setBuses:list=&gt;{current=list;applyFilters();},showBookingError};}catch(e){showBookingError('Bus data could not be loaded.');}}function showBookingError(message){const t=document.querySelector('#booking-message');if(t){t.textContent=message;t.setAttribute('role','alert');}}function populateLocations(){[...new Set(buses.map(b=&gt;b.origin))].sort().forEach(v=&gt;document.querySelector('#origin').add(new Option(v,v)));[...new Set(buses.map(b=&gt;b.destination))].sort().forEach(v=&gt;document.querySelector('#destination').add(new Option(v,v)));document.querySelector('#journey-date').min=new Date().toISOString().slice(0,10);}function populateTypes(){const s=document.querySelector('#bus-type-filter');[...new Set(buses.map(b=&gt;b.busType))].sort().forEach(v=&gt;s.add(new Option(v,v)));}function bindFilters(){['bus-type-filter','fare-filter','bus-sort'].forEach(id=&gt;document.querySelector('#'+id).addEventListener('change',applyFilters));}function applyFilters(){const type=document.querySelector('#bus-type-filter').value,limit=Number(document.querySelector('#fare-filter').value||0),sort=document.querySelector('#bus-sort').value;let r=current.filter(b=&gt;!type||b.busType===type).filter(b=&gt;!limit||b.fare&lt;=limit);if(sort==='departure')r=[...r].sort((a,b=&gt;a.departure.localeCompare(b.departure)));if(sort==='fare')r=[...r].sort((a,b=&gt;a.fare-b.fare));renderBuses(r);}function renderBuses(list){document.querySelector('#result-count').textContent=`${list.length} service(s)`;document.querySelector('#bus-results').innerHTML=list.length?list.map(b=&gt;`&lt;article class="bus-card"&gt;&lt;h3&gt;${b.operator}&lt;/h3&gt;&lt;p&gt;${b.busId} | ${b.busType}&lt;/p&gt;&lt;p&gt;${b.origin} → ${b.destination}&lt;/p&gt;&lt;p&gt;${b.departure} to ${b.arrival}&lt;/p&gt;&lt;p&gt;₹${b.fare} | ${b.availableSeats} seats&lt;/p&gt;&lt;button data-bus-id="${b.busId}"&gt;Select bus&lt;/button&gt;&lt;/article&gt;`).join(''):'&lt;p&gt;No buses match this search.&lt;/p&gt;';}document.addEventListener('DOMContentLoaded',start);
+</code></pre></div></div>
+<h3>Commands for every release</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code># v1.0.0
+npm run validate:js &amp;&amp; npm run validate:json &amp;&amp; npm test
+# v2.0.0 after Gate 1
+npm test &amp;&amp; npx playwright test --grep "CR-001"
+# v2.0.1 after Gate 2
+npm test &amp;&amp; npx playwright test --grep "v2.0.1|CR-001"
+</code></pre></div></div>
 </section>
 </main>
+<script>
+document.querySelectorAll(".copy-code").forEach(function(button){
+button.addEventListener("click",async function(){var code=button.parentElement.querySelector("pre code");if(!code)return;try{await navigator.clipboard.writeText(code.innerText);button.textContent="Copied";button.setAttribute("aria-label","Code copied");setTimeout(function(){button.textContent="Copy code";button.setAttribute("aria-label","Copy code")},1600);}catch(error){var range=document.createRange();range.selectNodeContents(code);var selection=getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent="Selected";}});
+});
+document.querySelectorAll(".code-block").forEach(function(block){var node=block.previousElementSibling;while(node){var tag=node.tagName||"";if(tag==="H2"||tag==="H3")break;node=node.previousElementSibling;}var label=block.querySelector(".code-label");if(node&&label)label.textContent="COPY • "+node.innerText.trim();});
+</script>
 </body>
 </html>

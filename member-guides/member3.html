@@ -5,18 +5,19 @@
 <title>RouteRide - Member 3 AWS and Terraform Guide</title>
 <style>
 body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#202631;background:#f4f6f8}header{background:#5a3719;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dde3e8;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#5a3719;border-bottom:2px solid #eadfd3;padding-bottom:8px}.badge{background:#f4dfca;color:#5a3719;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #a06a36;padding:12px;background:#fdfaf7}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#f5eee7}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
+.code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:44px}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:hover{background:#eef4ef}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 3: AWS and Infrastructure Guide</h1><p>Terraform, EC2, Nginx, approved networking and exactly three private S3 buckets.</p></header>
 <main>
 <section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>infra/main.tf<br>infra/variables.tf<br>infra/outputs.tf<br>infra/user_data.sh<br>infra/terraform.tfvars.example<br>infra/.gitignore</div><div class="card"><strong>Branch</strong><br><code>feature/infrastructure</code></div><div class="card"><strong>Scope</strong><br>AWS EC2, Nginx and exactly three private S3 buckets</div></div><p>No IAM policy, IAM role, GitHub OIDC or public telemetry configuration is required. Stop and report AccessDenied rather than inventing permissions.</p></section>
-<section><h2>2. AWS and Terraform Prechecks</h2><pre><code>terraform version
+<section><h2>2. AWS and Terraform Prechecks</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform version
 aws --version
 aws sts get-caller-identity
 aws ec2 describe-vpcs --region eu-west-1
-aws ec2 describe-subnets --region eu-west-1</code></pre><p>Use only administrator-approved credentials and existing networking. Never commit access keys, private keys or real <code>terraform.tfvars</code>.</p></section>
-<section><h2>3. Required Terraform Variables</h2><pre><code>variable "aws_region" { type = string }
+aws ec2 describe-subnets --region eu-west-1</code></pre></div></div><p>Use only administrator-approved credentials and existing networking. Never commit access keys, private keys or real <code>terraform.tfvars</code>.</p></section>
+<section><h2>3. Required Terraform Variables</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>variable "aws_region" { type = string }
 variable "instance_type" { type = string; default = "t3.micro" }
 variable "vpc_id" { type = string }
 variable "subnet_id" { type = string }
@@ -25,15 +26,15 @@ variable "allowed_ssh_cidrs" { type = list(string); default = [] }
 variable "project_name" { type = string; default = "routeride" }
 variable "environment" { type = string; default = "lab" }
 variable "artifact_bucket_suffix" { type = string }
-variable "key_name" { type = string; default = null }</code></pre><h3>Example variable file</h3><pre><code>aws_region = "eu-west-1"
+variable "key_name" { type = string; default = null }</code></pre></div></div><h3>Example variable file</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>aws_region = "eu-west-1"
 instance_type = "t3.micro"
 vpc_id = "vpc-REPLACE_WITH_APPROVED_ID"
 subnet_id = "subnet-REPLACE_WITH_APPROVED_ID"
 allowed_http_cidrs = ["YOUR_APPROVED_IP/32"]
 allowed_ssh_cidrs = []
 artifact_bucket_suffix = "unique-lab-name"
-key_name = null</code></pre></section>
-<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>main.tf resource pattern</h3><pre><code>terraform {
+key_name = null</code></pre></div></div></section>
+<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>main.tf resource pattern</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform {
   required_providers {
     aws = { source = "hashicorp/aws", version = "~&gt; 5.0" }
   }
@@ -62,8 +63,8 @@ resource "aws_instance" "routeride" {
   key_name                    = var.key_name
   user_data                   = file("${path.module}/user_data.sh")
   tags = merge(local.common_tags, { Name = "routeride-v1" })
-}</code></pre>
-<h3>Exactly three private S3 buckets</h3><pre><code>resource "aws_s3_bucket" "release" { bucket = "${var.project_name}-release-${var.artifact_bucket_suffix}" tags = local.common_tags }
+}</code></pre></div></div>
+<h3>Exactly three private S3 buckets</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>resource "aws_s3_bucket" "release" { bucket = "${var.project_name}-release-${var.artifact_bucket_suffix}" tags = local.common_tags }
 resource "aws_s3_bucket" "recovery" { bucket = "${var.project_name}-recovery-${var.artifact_bucket_suffix}" tags = local.common_tags }
 resource "aws_s3_bucket" "evidence" { bucket = "${var.project_name}-evidence-${var.artifact_bucket_suffix}" tags = local.common_tags }
 
@@ -73,8 +74,8 @@ resource "aws_s3_bucket_public_access_block" "release" {
   block_public_policy = true
   ignore_public_acls = true
   restrict_public_buckets = true
-}</code></pre><p>Repeat the public-access block for recovery and evidence. Enable bucket versioning only if the approved account permits it.</p>
-<h3>user_data.sh</h3><pre><code>#!/bin/bash
+}</code></pre></div></div><p>Repeat the public-access block for recovery and evidence. Enable bucket versioning only if the approved account permits it.</p>
+<h3>user_data.sh</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>#!/bin/bash
 set -e
 sudo dnf -y update
 sudo dnf -y install nginx
@@ -91,43 +92,43 @@ server {
 }
 EOF
 sudo nginx -t
-sudo systemctl reload nginx</code></pre>
-<h3>Baseline commands</h3><pre><code>cd infra
+sudo systemctl reload nginx</code></pre></div></div>
+<h3>Baseline commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>cd infra
 terraform fmt -recursive
 terraform init
 terraform validate
 terraform plan -out=routeride-v1.tfplan
 # Explicit trainer approval is required before apply.
 terraform apply routeride-v1.tfplan
-terraform output -json</code></pre>
-<h3>Verification</h3><pre><code>curl -I http://EC2_PUBLIC_IP
+terraform output -json</code></pre></div></div>
+<h3>Verification</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>curl -I http://EC2_PUBLIC_IP
 ssh USER@EC2_PUBLIC_IP "sudo nginx -t &amp;&amp; sudo systemctl status nginx --no-pager"
-aws s3 ls | grep routeride</code></pre><p>Capture instance ID, public IP, security group ID, all three bucket names and Nginx status. Do not claim deployment if no approved apply or verification was performed.</p></section>
+aws s3 ls | grep routeride</code></pre></div></div><p>Capture instance ID, public IP, security group ID, all three bucket names and Nginx status. Do not claim deployment if no approved apply or verification was performed.</p></section>
 <section><h2>Section B - v2.0.0 Incident Training Environment <span class="badge">Blocked until Gate 1</span></h2>
-<h3>Gate 1 entry</h3><pre><code>git switch develop
+<h3>Gate 1 entry</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/infrastructure
 terraform fmt -check -recursive infra
 cd infra &amp;&amp; terraform validate
-</code></pre>
+</code></pre></div></div>
 <h3>Training environment verification</h3><ol><li>Confirm the training EC2 is isolated and explicitly approved.</li><li>Record instance ID, public IP, security group and VPC/subnet.</li><li>Verify Nginx and HTTP 200.</li><li>Verify release, recovery and evidence buckets remain private and exactly three project buckets exist.</li><li>Verify no IAM, public collector or exporter ports were added.</li><li>Support only the approved release deployment and bounded load test.</li></ol>
-<pre><code>curl --fail --head http://TRAINING_EC2_IP/
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>curl --fail --head http://TRAINING_EC2_IP/
 ssh APPROVED_USER@TRAINING_EC2_IP 'sudo nginx -t &amp;&amp; sudo systemctl status nginx --no-pager'
 aws s3api head-bucket --bucket RELEASE_BUCKET
 aws s3api head-bucket --bucket RECOVERY_BUCKET
 aws s3api head-bucket --bucket EVIDENCE_BUCKET
-</code></pre>
+</code></pre></div></div>
 <h3>Incident evidence fields</h3><table><tr><th>Field</th><th>Actual value</th></tr><tr><td>Training EC2</td><td>Instance ID and URL</td></tr><tr><td>HTTP 200 evidence</td><td>Status and timestamp</td></tr><tr><td>Browser failure</td><td>Validated booking failure</td></tr><tr><td>Nginx state</td><td>Active/inactive with evidence</td></tr><tr><td>S3 bucket count</td><td>Exactly three private project buckets</td></tr><tr><td>Load test</td><td>Separate k6 run and observed metrics</td></tr></table>
 <p><strong>Gate 2 exit:</strong> verify the controlled defect, infrastructure observations and bounded load test are all documented without inventing CPU or HTTP impact.</p></section>
 <section><h2>Section C - v2.0.1 Recovery <span class="badge">Blocked until Gate 2</span></h2>
 <h3>Gate 2 entry and recovery prerequisites</h3><ol><li>Confirm v2.0.0 incident evidence is complete and approved.</li><li>Confirm recovery S3 contains only known-good verified package entries.</li><li>Prepare rollback/recovery instructions with Member 4.</li><li>Keep EC2 and Nginx unchanged unless infrastructure itself needs a reviewed correction.</li></ol>
-<h3>Post-deployment verification</h3><pre><code>curl --fail --head http://RECOVERY_EC2_IP/
+<h3>Post-deployment verification</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>curl --fail --head http://RECOVERY_EC2_IP/
 ROUTERIDE_URL=http://RECOVERY_EC2_IP npm test
 ssh APPROVED_USER@RECOVERY_EC2_IP 'sudo nginx -t &amp;&amp; sudo systemctl status nginx --no-pager'
 aws s3api head-object --bucket RECOVERY_BUCKET --key releases/v2.0.1/routeride-v2.0.1.zip
 aws s3api head-object --bucket EVIDENCE_BUCKET --key releases/v2.0.1/recovery.txt
-</code></pre>
-<h3>Recovery evidence</h3><pre><code>Recovery start time:
+</code></pre></div></div>
+<h3>Recovery evidence</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>Recovery start time:
 Previous known-good artifact:
 Hotfix artifact v2.0.1:
 Nginx status:
@@ -137,25 +138,25 @@ EC2 instance ID:
 Recovery S3 object:
 Evidence S3 object:
 Cleanup approval or deferred reason:
-</code></pre>
-<h3>Cleanup only after final approval</h3><pre><code># Review first; apply/destroy only after approval
+</code></pre></div></div>
+<h3>Cleanup only after final approval</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code># Review first; apply/destroy only after approval
 cd infra
 terraform plan -destroy
 # terraform destroy is allowed only after explicit team/trainer approval
-</code></pre>
+</code></pre></div></div>
 <p><strong>Gate 3 exit:</strong> v2.0.1 endpoint, Nginx, recovery package and evidence package are verified. Cleanup does not occur until evidence has been captured and archived.</p></section>
-<section><h2>4. State and Git Safety</h2><pre><code># infra/.gitignore
+<section><h2>4. State and Git Safety</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code># infra/.gitignore
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
 *.tfvars
 !terraform.tfvars.example
-</code></pre><p>Protect state outside the repository. Record where state is owned and how it is backed up. Obtain approval for apply and destroy operations.</p></section>
+</code></pre></div></div><p>Protect state outside the repository. Record where state is owned and how it is backed up. Obtain approval for apply and destroy operations.</p></section>
 <section><h2>5. Troubleshooting</h2><table><tr><th>Symptom</th><th>Likely cause</th><th>Action</th></tr><tr><td>AccessDenied</td><td>Sandbox lacks action</td><td>Capture error and stop; contact trainer.</td></tr><tr><td>Subnet or AMI not found</td><td>Wrong region or ID</td><td>Verify approved resource IDs.</td></tr><tr><td>Nginx 404</td><td>Files not transferred or wrong root</td><td>Inspect <code>/var/www/routeride</code> and reload Nginx.</td></tr><tr><td>Public port unavailable</td><td>Security group or subnet route</td><td>Check approved CIDR and route configuration.</td></tr></table></section>
 <section><h2>6. Completion Checklist and Viva</h2><div class="check"><label><input type="checkbox"> AWS access precheck performed</label><br><label><input type="checkbox"> Terraform files validate</label><br><label><input type="checkbox"> Approved plan reviewed</label><br><label><input type="checkbox"> EC2 and Nginx verified</label><br><label><input type="checkbox"> Exactly three private buckets defined</label><br><label><input type="checkbox"> Outputs and inventory captured</label><br><label><input type="checkbox"> Reviewed PR merged</label></div><h3>Viva questions</h3><ul><li>How does a security group differ from a bucket policy?</li><li>Why must Terraform state remain outside Git?</li><li>How do you prove exactly three project buckets exist?</li><li>Why is a successful S3 upload not the same as successful application verification?</li></ul></section>
 <section><h2>7. Complete Infrastructure Source Appendix - v1.0.0</h2>
-<h3>variables.tf</h3><pre><code>variable "aws_region" { type=string }
+<h3>variables.tf</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>variable "aws_region" { type=string }
 variable "vpc_id" { type=string }
 variable "subnet_id" { type=string }
 variable "instance_type" { type=string; default="t3.micro" }
@@ -165,8 +166,8 @@ variable "key_name" { type=string; default=null }
 variable "project_name" { type=string; default="routeride" }
 variable "environment" { type=string; default="lab" }
 variable "bucket_suffix" { type=string }
-</code></pre>
-<h3>main.tf</h3><pre><code>terraform { required_providers { aws={source="hashicorp/aws",version="~&gt; 5.0"} } }
+</code></pre></div></div>
+<h3>main.tf</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform { required_providers { aws={source="hashicorp/aws",version="~&gt; 5.0"} } }
 provider "aws" { region=var.aws_region }
 locals { common_tags={Project=var.project_name,Environment=var.environment} }
 data "aws_ami" "amazon_linux" { most_recent=true; owners=["amazon"]; filter {name="name";values=["al2023-ami-2023.*-x86_64"]} }
@@ -186,15 +187,15 @@ resource "aws_s3_bucket_public_access_block" "evidence" {bucket=aws_s3_bucket.ev
 resource "aws_s3_bucket_versioning" "release" {bucket=aws_s3_bucket.release.id;versioning_configuration{status="Enabled"}}
 resource "aws_s3_bucket_versioning" "recovery" {bucket=aws_s3_bucket.recovery.id;versioning_configuration{status="Enabled"}}
 resource "aws_s3_bucket_versioning" "evidence" {bucket=aws_s3_bucket.evidence.id;versioning_configuration{status="Enabled"}}
-</code></pre>
-<h3>outputs.tf</h3><pre><code>output "ec2_instance_id" { value=aws_instance.routeride.id }
+</code></pre></div></div>
+<h3>outputs.tf</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>output "ec2_instance_id" { value=aws_instance.routeride.id }
 output "ec2_public_ip" { value=aws_instance.routeride.public_ip }
 output "website_url" { value="http://${aws_instance.routeride.public_ip}" }
 output "release_bucket" { value=aws_s3_bucket.release.bucket }
 output "recovery_bucket" { value=aws_s3_bucket.recovery.bucket }
 output "evidence_bucket" { value=aws_s3_bucket.evidence.bucket }
-</code></pre>
-<h3>terraform.tfvars.example</h3><pre><code>aws_region="eu-west-1"
+</code></pre></div></div>
+<h3>terraform.tfvars.example</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>aws_region="eu-west-1"
 vpc_id="vpc-REPLACE"
 subnet_id="subnet-REPLACE"
 instance_type="t3.micro"
@@ -202,15 +203,15 @@ allowed_http_cidrs=["YOUR_APPROVED_IP/32"]
 allowed_ssh_cidrs=[]
 bucket_suffix="replace-with-unique-lab-name"
 key_name=null
-</code></pre>
-<h3>.gitignore for infra and root</h3><pre><code>.terraform/
+</code></pre></div></div>
+<h3>.gitignore for infra and root</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>.terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
 *.tfvars
 !terraform.tfvars.example
-</code></pre>
-<h3>Complete end-to-end baseline commands</h3><pre><code>git switch develop
+</code></pre></div></div>
+<h3>Complete end-to-end baseline commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/infrastructure
 terraform fmt -recursive infra
@@ -231,8 +232,8 @@ cd ..
 git add infra/main.tf infra/variables.tf infra/outputs.tf infra/user_data.sh infra/terraform.tfvars.example infra/.gitignore
 git diff --cached --stat
 git commit -m "feat(infra): baseline EC2 Nginx and private S3 resources"
-git push -u origin feature/infrastructure</code></pre>
-<h3>Infrastructure evidence inventory</h3><pre><code>Record in evidence/release-v1.0.0.txt:
+git push -u origin feature/infrastructure</code></pre></div></div>
+<h3>Infrastructure evidence inventory</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>Record in evidence/release-v1.0.0.txt:
 - Terraform plan SHA or filename
 - terraform apply result
 - EC2 instance ID and public IP
@@ -242,11 +243,11 @@ git push -u origin feature/infrastructure</code></pre>
 - Nginx status and curl status
 - Release commit SHA
 - Apply approval owner and time
-</code></pre>
+</code></pre></div></div>
 <p class="warn">Do not run apply or destroy until approval. Do not report resource success if only <code>terraform validate</code> passed.</p></section>
 <section><h2>8. Exact Release Code Plan - All Three Versions</h2>
 <h3>v1.0.0 - create final infrastructure files</h3><ol><li>Create <code>main.tf</code>, <code>variables.tf</code>, <code>outputs.tf</code>, <code>user_data.sh</code>, example variables and infra ignore file.</li><li>Use one EC2 instance and exactly three private S3 resources.</li><li>Do not create additional state buckets or IAM resources.</li><li>Run format, init, validate and plan before approval.</li></ol>
-<pre><code>mkdir -p infra
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>mkdir -p infra
 test -s infra/main.tf
 test -s infra/variables.tf
 test -s infra/outputs.tf
@@ -259,8 +260,8 @@ terraform plan -out=v1.0.0.tfplan
 # STOP until explicit apply approval
 terraform apply v1.0.0.tfplan
 terraform output -json &gt; evidence-v1.0.0.json
-</code></pre>
-<h3>v1.0.0 verification record</h3><pre><code>Instance ID:
+</code></pre></div></div>
+<h3>v1.0.0 verification record</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>Instance ID:
 Public IP:
 Nginx status:
 HTTP status:
@@ -269,37 +270,116 @@ Recovery bucket:
 Evidence bucket:
 Public access block status:
 Apply approver and time:
-</code></pre>
+</code></pre></div></div>
 <h3>v2.0.0 - training environment code changes</h3><p>Normally no core Terraform resource change is needed. If Member 4 uses a dedicated training EC2, add a documented instance name/tag only through review.</p>
-<pre><code># Add to a reviewed training resource only
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code># Add to a reviewed training resource only
 tags = merge(local.common_tags, {
   Name = "routeride-v2-training"
   Purpose = "CR-001-controlled-incident"
 })
-</code></pre>
-<h3>v2.0.0 infrastructure verification commands</h3><pre><code>curl --fail --head http://TRAINING_EC2_IP/
+</code></pre></div></div>
+<h3>v2.0.0 infrastructure verification commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>curl --fail --head http://TRAINING_EC2_IP/
 ssh APPROVED_USER@TRAINING_EC2_IP 'sudo systemctl is-active nginx'
 aws s3api head-bucket --bucket RELEASE_BUCKET
 aws s3api head-bucket --bucket RECOVERY_BUCKET
 aws s3api head-bucket --bucket EVIDENCE_BUCKET
 terraform plan -no-color &gt; training-plan.txt
-</code></pre>
+</code></pre></div></div>
 <p>Record HTTP 200 and browser failure separately. Do not expose Node Exporter, Blackbox Exporter or collector ports publicly.</p>
 <h3>v2.0.1 - recovery code and verification</h3><p>Use only reviewed infrastructure changes. For the normal correction, verify that <code>user_data.sh</code>, Nginx root and S3 objects are correct instead of manually editing deployed HTML.</p>
-<pre><code># Recovery package flow, never manual application patch
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code># Recovery package flow, never manual application patch
 aws s3 cp s3://RECOVERY_BUCKET/releases/v2.0.1/routeride-v2.0.1.zip /tmp/routeride-v2.0.1.zip
 # Member 4 performs approved pipeline transfer to EC2
 curl --fail --head http://RECOVERY_EC2_IP/
 ssh APPROVED_USER@RECOVERY_EC2_IP 'sudo nginx -t &amp;&amp; test -f /var/www/routeride/index.html'
 ROUTERIDE_URL=http://RECOVERY_EC2_IP npm test
-</code></pre>
-<h3>Final cleanup gate</h3><pre><code>cd infra
+</code></pre></div></div>
+<h3>Final cleanup gate</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>cd infra
 terraform plan -destroy -out=destroy-v2.0.1.tfplan
 # STOP for explicit team/trainer approval
 terraform apply destroy-v2.0.1.tfplan
 terraform output -json &gt; post-cleanup.txt
-</code></pre>
+</code></pre></div></div>
+</section>
+<section><h2>8. COPY-PASTE RELEASE PACKAGES - MEMBER 3</h2>
+<h3>v1.0.0 - replace main.tf completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform{required_providers{aws={source="hashicorp/aws",version="~&gt; 5.0"}}}
+provider "aws"{region=var.aws_region}
+locals{common_tags={Project=var.project_name,Environment=var.environment}}
+data "aws_ami" "al2023"{most_recent=true;owners=["amazon"];filter{name="name";values=["al2023-ami-2023.*-x86_64"]}}
+resource "aws_security_group" "web"{name_prefix="routeride-web-";vpc_id=var.vpc_id;ingress{description="Approved HTTP";from_port=80;to_port=80;protocol="tcp";cidr_blocks=var.allowed_http_cidrs}dynamic "ingress"{for_each=length(var.allowed_ssh_cidrs)&gt;0?[1]:[];content{description="Approved SSH";from_port=22;to_port=22;protocol="tcp";cidr_blocks=var.allowed_ssh_cidrs}}egress{from_port=0;to_port=0;protocol="-1";cidr_blocks=["0.0.0.0/0"]}tags=local.common_tags}
+resource "aws_instance" "routeride"{ami=data.aws_ami.al2023.id;instance_type=var.instance_type;subnet_id=var.subnet_id;vpc_security_group_ids=[aws_security_group.web.id];associate_public_ip_address=true;key_name=var.key_name;user_data=file("${path.module}/user_data.sh");tags=merge(local.common_tags,{Name="routeride-v1"})}
+resource "aws_s3_bucket" "release"{bucket="${var.project_name}-release-${var.bucket_suffix}";tags=merge(local.common_tags,{Purpose="release-artifacts"})}
+resource "aws_s3_bucket" "recovery"{bucket="${var.project_name}-recovery-${var.bucket_suffix}";tags=merge(local.common_tags,{Purpose="recovery"})}
+resource "aws_s3_bucket" "evidence"{bucket="${var.project_name}-evidence-${var.bucket_suffix}";tags=merge(local.common_tags,{Purpose="evidence"})}
+resource "aws_s3_bucket_public_access_block" "release"{bucket=aws_s3_bucket.release.id;block_public_acls=true;block_public_policy=true;ignore_public_acls=true;restrict_public_buckets=true}
+resource "aws_s3_bucket_public_access_block" "recovery"{bucket=aws_s3_bucket.recovery.id;block_public_acls=true;block_public_policy=true;ignore_public_acls=true;restrict_public_buckets=true}
+resource "aws_s3_bucket_public_access_block" "evidence"{bucket=aws_s3_bucket.evidence.id;block_public_acls=true;block_public_policy=true;ignore_public_acls=true;restrict_public_buckets=true}
+</code></pre></div></div>
+<h3>v1.0.0 - replace variables.tf completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>variable "aws_region"{type=string}
+variable "vpc_id"{type=string}
+variable "subnet_id"{type=string}
+variable "instance_type"{type=string;default="t3.micro"}
+variable "allowed_http_cidrs"{type=list(string);default=["0.0.0.0/0"]}
+variable "allowed_ssh_cidrs"{type=list(string);default=[]}
+variable "key_name"{type=string;default=null}
+variable "project_name"{type=string;default="routeride"}
+variable "environment"{type=string;default="lab"}
+variable "bucket_suffix"{type=string}
+</code></pre></div></div>
+<h3>v1.0.0 - replace outputs.tf and user_data.sh completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>output "ec2_instance_id"{value=aws_instance.routeride.id}
+output "ec2_public_ip"{value=aws_instance.routeride.public_ip}
+output "website_url"{value="http://${aws_instance.routeride.public_ip}"}
+output "release_bucket"{value=aws_s3_bucket.release.bucket}
+output "recovery_bucket"{value=aws_s3_bucket.recovery.bucket}
+output "evidence_bucket"{value=aws_s3_bucket.evidence.bucket}
+</code></pre></div></div><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>#!/bin/bash
+set -e
+sudo dnf -y update
+sudo dnf -y install nginx
+sudo mkdir -p /var/www/routeride
+sudo tee /etc/nginx/conf.d/routeride.conf &gt; /dev/null &lt;&lt;'EOF'
+server{listen 80 default_server;server_name _;root /var/www/routeride;index index.html;location /{try_files $uri $uri/ /index.html;}}
+EOF
+sudo nginx -t
+sudo systemctl enable --now nginx
+</code></pre></div></div>
+<h3>v1.0.0 apply and verify</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>cd infra
+terraform fmt -recursive
+terraform init
+terraform validate
+terraform plan -out=v1.0.0.tfplan
+# STOP until approval
+terraform apply v1.0.0.tfplan
+terraform output -json &gt; evidence-v1.0.0.json
+curl --fail --head http://$(terraform output -raw ec2_public_ip)/
+</code></pre></div></div>
+<h3>v2.0.0 - replace training tags only through reviewed main.tf</h3><p>Copy the v1.0.0 <code>main.tf</code> completely, then replace the EC2 tags block with this one:</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>tags=merge(local.common_tags,{Name="routeride-v2-training",Purpose="CR-001-controlled-incident",Release="v2.0.0"})
+</code></pre></div></div>
+<h3>v2.0.0 verify</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform plan -out=v2.0.0-training.tfplan
+# STOP until training deployment approval
+terraform apply v2.0.0-training.tfplan
+curl --fail --head http://TRAINING_EC2_IP/
+aws s3api head-bucket --bucket RELEASE_BUCKET
+aws s3api head-bucket --bucket RECOVERY_BUCKET
+aws s3api head-bucket --bucket EVIDENCE_BUCKET
+</code></pre></div></div>
+<h3>v2.0.1 - replace main.tf with recovery-safe v2.0.1</h3><p>Copy v1.0.0 <code>main.tf</code> completely and replace the EC2 tags block with this one. No live file patching is allowed.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>tags=merge(local.common_tags,{Name="routeride-v2.0.1-recovery",Purpose="verified-hotfix",Release="v2.0.1"})
+</code></pre></div></div>
+<h3>v2.0.1 verify and cleanup plan</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform plan -out=v2.0.1.tfplan
+# STOP until approved deployment
+terraform apply v2.0.1.tfplan
+curl --fail --head http://RECOVERY_EC2_IP/
+ssh APPROVED_USER@RECOVERY_EC2_IP 'sudo nginx -t &amp;&amp; sudo systemctl is-active nginx'
+terraform plan -destroy -out=cleanup-v2.0.1.tfplan
+# STOP until final cleanup approval
+</code></pre></div></div>
 </section>
 </main>
+<script>
+document.querySelectorAll(".copy-code").forEach(function(button){
+button.addEventListener("click",async function(){var code=button.parentElement.querySelector("pre code");if(!code)return;try{await navigator.clipboard.writeText(code.innerText);button.textContent="Copied";button.setAttribute("aria-label","Code copied");setTimeout(function(){button.textContent="Copy code";button.setAttribute("aria-label","Copy code")},1600);}catch(error){var range=document.createRange();range.selectNodeContents(code);var selection=getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent="Selected";}});
+});
+document.querySelectorAll(".code-block").forEach(function(block){var node=block.previousElementSibling;while(node){var tag=node.tagName||"";if(tag==="H2"||tag==="H3")break;node=node.previousElementSibling;}var label=block.querySelector(".code-label");if(node&&label)label.textContent="COPY • "+node.innerText.trim();});
+</script>
 </body>
 </html>

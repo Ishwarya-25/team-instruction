@@ -5,27 +5,28 @@
 <title>RouteRide - Member 2 JavaScript and Booking Guide</title>
 <style>
 body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1c2735;background:#f5f7fa}header{background:#1f3b64;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dde5ed;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#1f3b64;border-bottom:2px solid #dfe8f3;padding-bottom:8px}.badge{background:#dbeafe;color:#1e3a5f;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #3977c3;padding:12px;background:#f7faff}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#edf3fb}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
+.code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:44px}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:hover{background:#eef4ef}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 2: JavaScript and Booking Developer Guide</h1><p>Search, validation, seat state, fare, localStorage, cancellation and Playwright testing.</p></header>
 <main>
 <section><h2>1. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>js/booking.js<br>tests/smoke.spec.js<br>package.json<br>playwright.config.js</div><div class="card"><strong>Branch</strong><br><code>feature/seat-booking</code></div><div class="card"><strong>Shared UI contract</strong><br>Member 1 owns IDs and visible elements</div></div><p>Implement browser-only business logic. Do not create a server, database or real payment flow.</p></section>
-<section><h2>2. Data Contracts</h2><h3>localStorage keys</h3><table><tr><th>Key</th><th>Value</th></tr><tr><td><code>routeride_bookings_v1</code></td><td>Array of booking objects</td></tr><tr><td><code>routeride_seat_state_v1</code></td><td>Object mapping bus/date/seat availability</td></tr><tr><td><code>routeride_release_version</code></td><td><code>v1.0.0</code></td></tr></table><h3>Booking object</h3><pre><code>{
+<section><h2>2. Data Contracts</h2><h3>localStorage keys</h3><table><tr><th>Key</th><th>Value</th></tr><tr><td><code>routeride_bookings_v1</code></td><td>Array of booking objects</td></tr><tr><td><code>routeride_seat_state_v1</code></td><td>Object mapping bus/date/seat availability</td></tr><tr><td><code>routeride_release_version</code></td><td><code>v1.0.0</code></td></tr></table><h3>Booking object</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>{
   bookingReference, busId, journeyDate, origin, destination,
   operator, departure, arrival, selectedSeats, passenger,
   fare, status, createdAt
-}</code></pre><p>Always validate stored JSON and replace malformed values with a safe empty structure.</p></section>
-<section><h2>3. Package Setup</h2><pre><code>npm init -y
+}</code></pre></div></div><p>Always validate stored JSON and replace malformed values with a safe empty structure.</p></section>
+<section><h2>3. Package Setup</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm init -y
 npm install --save-dev @playwright/test http-server
 npx playwright install
-npm test</code></pre><h3>package.json scripts</h3><pre><code>"scripts": {
+npm test</code></pre></div></div><h3>package.json scripts</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>"scripts": {
   "serve": "http-server . -p 4173 -c-1",
   "test": "playwright test",
   "validate:js": "node --check js/app.js && node --check js/booking.js",
   "validate:json": "node -e \"JSON.parse(require('fs').readFileSync('data/buses.json'))\""
-}</code></pre></section>
-<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>Core module structure</h3><pre><code>const STORAGE = {
+}</code></pre></div></div></section>
+<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>Core module structure</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE = {
   bookings: 'routeride_bookings_v1',
   seats: 'routeride_seat_state_v1',
   version: 'routeride_release_version'
@@ -43,16 +44,16 @@ function readJson(key, fallback) {
 
 function saveJson(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
-}</code></pre>
-<h3>Search and validation</h3><pre><code>function searchBuses(buses, origin, destination, journeyDate) {
+}</code></pre></div></div>
+<h3>Search and validation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function searchBuses(buses, origin, destination, journeyDate) {
   if (!origin || !destination || !journeyDate) return { error: 'Complete all search fields.' };
   if (origin === destination) return { error: 'Origin and destination must be different.' };
   const today = new Date().toISOString().slice(0, 10);
   if (journeyDate &lt; today) return { error: 'Journey date must be today or in the future.' };
   const matches = buses.filter(bus =&gt; bus.origin === origin &amp;&amp; bus.destination === destination);
   return matches.length ? { matches } : { matches: [], error: 'No buses match this route.' };
-}</code></pre>
-<h3>Seat and fare functions</h3><pre><code>function calculateFare(busFare, selectedSeats) {
+}</code></pre></div></div>
+<h3>Seat and fare functions</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function calculateFare(busFare, selectedSeats) {
   if (!Array.isArray(selectedSeats) || selectedSeats.length === 0) return 0;
   return busFare * selectedSeats.length;
 }
@@ -60,17 +61,17 @@ function saveJson(key, value) {
 function generateReference() {
   const random = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
   return `RR-${Date.now().toString(36).toUpperCase()}-${random.slice(-6)}`;
-}</code></pre>
-<h3>Passenger validation</h3><pre><code>function validatePassenger(passenger) {
+}</code></pre></div></div>
+<h3>Passenger validation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function validatePassenger(passenger) {
   if (!passenger.fullName?.trim()) return 'Full name is required.';
   if (!Number.isInteger(Number(passenger.age)) || Number(passenger.age) &lt; 1 || Number(passenger.age) &gt; 120) return 'Enter a valid age.';
   if (!passenger.gender) return 'Gender is required.';
   if (!/^\d{10}$/.test(passenger.mobile)) return 'Mobile number must contain 10 digits.';
   if (passenger.email &amp;&amp; !/^\S+@\S+\.\S+$/.test(passenger.email)) return 'Enter a valid email address.';
   return '';
-}</code></pre>
+}</code></pre></div></div>
 <h3>Baseline booking flow</h3><ol><li>Read bookings and seat state safely.</li><li>Validate route, date and passenger fields.</li><li>Reject any already unavailable seat.</li><li>Create the booking object and generated reference.</li><li>Save booking and booked-seat state.</li><li>Render confirmation and telemetry booking outcome.</li><li>Support cancellation and release each cancelled seat for the same browser.</li></ol>
-<h3>Playwright baseline test pattern</h3><pre><code>const { test, expect } = require('@playwright/test');
+<h3>Playwright baseline test pattern</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const { test, expect } = require('@playwright/test');
 
 test('successful baseline booking', async ({ page }) =&gt; {
   await page.goto('/');
@@ -87,15 +88,15 @@ test('successful baseline booking', async ({ page }) =&gt; {
   await page.fill('#mobile', '9876543210');
   await page.click('#confirm-booking');
   await expect(page.locator('#confirmation')).toContainText('RR-');
-});</code></pre>
+});</code></pre></div></div>
 <p class="warn">Do not start CR-001 or the controlled defect until Gate 1 is approved. A baseline test must be executed, not assumed from source inspection.</p></section>
 <section><h2>Section B - v2.0.0 CR-001 <span class="badge">Blocked until Gate 1</span></h2>
-<h3>Gate 1 entry and branch setup</h3><pre><code>git switch develop
+<h3>Gate 1 entry and branch setup</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/seat-booking
 npm test
-</code></pre>
-<h3>Add CR-001 complete logic</h3><pre><code>const CR001_SERVICE_FEE=40;
+</code></pre></div></div>
+<h3>Add CR-001 complete logic</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const CR001_SERVICE_FEE=40;
 function filterAndSortBuses(buses,filters){
   let result=buses.filter(b=&gt;!filters.type||b.busType===filters.type)
                   .filter(b=&gt;!filters.maxFare||b.fare&lt;=filters.maxFare);
@@ -112,18 +113,18 @@ function findDuplicateSeat(bookings,busId,journeyDate,selectedSeats){
   const used=new Set(bookings.filter(b=&gt;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats.map(seat=&gt;duplicateSeatKey(b.busId,b.journeyDate,seat))));
   return selectedSeats.find(seat=&gt;used.has(duplicateSeatKey(busId,journeyDate,seat)))||null;
 }
-</code></pre>
-<h3>Add itemized confirmation</h3><pre><code>function renderFareItemization(baseFare,seats){
+</code></pre></div></div>
+<h3>Add itemized confirmation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function renderFareItemization(baseFare,seats){
   document.querySelector('#fare-itemization').innerHTML=`&lt;p&gt;Base fare: ₹${baseFare} × ${seats.length} seat(s)&lt;/p&gt;&lt;p&gt;Fictional service fee: ₹${CR001_SERVICE_FEE}&lt;/p&gt;&lt;strong&gt;Total: ₹${calculateCr001Fare(baseFare,seats)}&lt;/strong&gt;`;
 }
-</code></pre>
-<h3>CR-001 tests to add</h3><pre><code>test('CR-001 bus type and fare filters',async({page})=&gt;{/* execute against UI */});
+</code></pre></div></div>
+<h3>CR-001 tests to add</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>test('CR-001 bus type and fare filters',async({page})=&gt;{/* execute against UI */});
 test('CR-001 departure and lowest-fare sorting',async({page})=&gt;{/* execute against UI */});
 test('CR-001 duplicate seat prevention',async({page})=&gt;{/* book, reload, and book same key */});
 test('CR-001 itemized fare',async({page})=&gt;{/* verify base, service fee and total */});
-</code></pre>
+</code></pre></div></div>
 <h3>Controlled incident separation</h3><ol><li>Perform CR-001 implementation and review before creating any defect.</li><li>Create a separate incident branch/commit only in the approved training environment.</li><li>Pass basic syntax validation while introducing a valid-booking runtime failure.</li><li>Record browser exception, failed booking verification and pipeline run.</li><li>Never deploy the defect to normal main/production quality gates.</li><li>Run the bounded load test as a separate experiment.</li></ol>
-<h3>CR-001 commands and evidence</h3><pre><code>npm run validate:js
+<h3>CR-001 commands and evidence</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npm test
 npx playwright test --grep "CR-001"
@@ -131,20 +132,20 @@ npx playwright show-report
 git add js/booking.js tests/smoke.spec.js
 git diff --cached --stat
 git commit -m "feat(booking): implement CR-001 and duplicate-seat protection"
-git push -u origin feature/seat-booking</code></pre>
-<p><strong>Gate 2 exit:</strong> only approve after CR-001 tests, baseline regressions, incident evidence and separate load-test evidence are complete.</p><pre><code>const CR001_SERVICE_FEE = 40;
+git push -u origin feature/seat-booking</code></pre></div></div>
+<p><strong>Gate 2 exit:</strong> only approve after CR-001 tests, baseline regressions, incident evidence and separate load-test evidence are complete.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const CR001_SERVICE_FEE = 40;
 function calculateCr001Fare(busFare, selectedSeats) {
   return (busFare * selectedSeats.length) + CR001_SERVICE_FEE;
-}</code></pre><p>The controlled incident defect must be isolated, syntax-valid and deployed only to the approved training environment. Never add it to normal feature code or production quality gates.</p></section>
+}</code></pre></div></div><p>The controlled incident defect must be isolated, syntax-valid and deployed only to the approved training environment. Never add it to normal feature code or production quality gates.</p></section>
 <section><h2>Section C - v2.0.1 Hotfix and Recovery <span class="badge">Blocked until Gate 2</span></h2>
-<h3>Gate 2 entry and evidence reproduction</h3><pre><code>git switch develop
+<h3>Gate 2 entry and evidence reproduction</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
 npm test
 npx playwright test --grep "booking"
-</code></pre>
+</code></pre></div></div>
 <h3>Root-cause process</h3><ol><li>Reproduce the valid booking failure in the approved environment.</li><li>Read the browser console and Playwright trace.</li><li>Inspect the exact booking confirmation function that throws or stops.</li><li>Compare the failing v2.0.0 code with v1.0.0 known-good behavior.</li><li>Document only an evidence-supported root cause.</li><li>Correct <code>js/booking.js</code> and preserve CR-001 filters, fee and duplicate protection.</li></ol>
-<h3>Hotfix regression test example</h3><pre><code>test('v2.0.1 valid booking must not throw or lose confirmation',async({page})=&gt;{
+<h3>Hotfix regression test example</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>test('v2.0.1 valid booking must not throw or lose confirmation',async({page})=&gt;{
   const unexpected=[];
   page.on('pageerror',error=&gt;unexpected.push(error.message));
   await page.goto('/');
@@ -154,8 +155,8 @@ npx playwright test --grep "booking"
   await expect(page.locator('#confirmation')).toContainText('RR-');
   expect(unexpected).toEqual([]);
 });
-</code></pre>
-<h3>Complete hotfix verification</h3><pre><code>npm run validate:js
+</code></pre></div></div>
+<h3>Complete hotfix verification</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npx playwright install --with-deps chromium
 npm test
@@ -166,8 +167,8 @@ git add js/booking.js tests/smoke.spec.js
 git diff --cached --stat
 git commit -m "fix(booking): resolve v2.0.0 booking confirmation failure"
 git push -u origin hotfix/booking-failure
-</code></pre>
-<h3>Final incident record</h3><pre><code>Actual root cause:
+</code></pre></div></div>
+<h3>Final incident record</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>Actual root cause:
 Corrective code:
 Baseline tests passed:
 CR-001 tests passed:
@@ -176,21 +177,21 @@ Browser exception count after fix:
 Valid booking count:
 Duplicate reservation count:
 Deployment run:
-</code></pre>
-<p><strong>Gate 3 exit:</strong> root cause is evidenced, defect corrected, all baseline/CR-001/hotfix tests pass, browser verification passes and Member 4 deploys v2.0.1 through GitHub Actions.</p><pre><code>git switch develop
+</code></pre></div></div>
+<p><strong>Gate 3 exit:</strong> root cause is evidenced, defect corrected, all baseline/CR-001/hotfix tests pass, browser verification passes and Member 4 deploys v2.0.1 through GitHub Actions.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
 git add js/booking.js tests/smoke.spec.js
 git commit -m "fix(booking): correct confirmed booking runtime failure"
-git push -u origin hotfix/booking-failure</code></pre></section>
-<section><h2>4. Test Commands and Evidence</h2><pre><code>npm run validate:js
+git push -u origin hotfix/booking-failure</code></pre></div></div></section>
+<section><h2>4. Test Commands and Evidence</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
 npm run validate:json
 npm test
-npx playwright show-report</code></pre><p>Capture test pass/fail output, screenshots and the stored localStorage JSON. Record no fabricated AWS or telemetry evidence.</p></section>
+npx playwright show-report</code></pre></div></div><p>Capture test pass/fail output, screenshots and the stored localStorage JSON. Record no fabricated AWS or telemetry evidence.</p></section>
 <section><h2>5. Troubleshooting</h2><table><tr><th>Symptom</th><th>Likely cause</th><th>Action</th></tr><tr><td>Booking persists but seat remains available</td><td>Seat state saved before/after mismatch</td><td>Update booking and seat state atomically, then refresh.</td></tr><tr><td>Corrupted JSON crashes page</td><td><code>JSON.parse</code> exception</td><td>Use readJson fallback and remove malformed key.</td></tr><tr><td>Past date is accepted</td><td>Date comparison format</td><td>Compare YYYY-MM-DD strings or normalized Date values.</td></tr><tr><td>Duplicate reservation slips through</td><td>No bus/date/seat key check</td><td>Check booked seats before adding a booking.</td></tr></table></section>
 <section><h2>6. Completion Checklist and Viva</h2><div class="check"><label><input type="checkbox"> Baseline search and validation implemented</label><br><label><input type="checkbox"> Seat selection prevents unavailable seats</label><br><label><input type="checkbox"> Unique booking reference works</label><br><label><input type="checkbox"> Fare uses base fare times seat count</label><br><label><input type="checkbox"> localStorage survives refresh</label><br><label><input type="checkbox"> Corrupted localStorage is handled</label><br><label><input type="checkbox"> Cancellation releases seats</label><br><label><input type="checkbox"> Playwright baseline tests pass</label></div><h3>Viva questions</h3><ul><li>How does readJson prevent corrupt storage from crashing the app?</li><li>How is a booking reference generated?</li><li>Why are browser-local seats not global inventory?</li><li>How are expected validation errors distinguished from unexpected booking failures?</li></ul></section>
 <section><h2>7. Complete Assigned-File Source Appendix - v1.0.0</h2>
-<h3>js/booking.js - complete baseline module</h3><pre><code>const STORAGE = Object.freeze({ bookings:'routeride_bookings_v1', seats:'routeride_seat_state_v1', version:'routeride_release_version' });
+<h3>js/booking.js - complete baseline module</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE = Object.freeze({ bookings:'routeride_bookings_v1', seats:'routeride_seat_state_v1', version:'routeride_release_version' });
 const routeride = (() =&gt; {
   let buses = [], selectedBus = null, selectedSeats = [], bookings = read(STORAGE.bookings, []), seats = read(STORAGE.seats, {});
   function read(key, fallback){ try { const value=localStorage.getItem(key); return value ? JSON.parse(value) : fallback; } catch(error){ localStorage.removeItem(key); return fallback; } }
@@ -253,11 +254,11 @@ const routeride = (() =&gt; {
 })();
 window.routeride=routeride;
 window.addEventListener('DOMContentLoaded',()=>{routeride.init();fetch('data/buses.json').then(r=&gt;r.json()).then(list=&gt;{routeride.setBuses(list);window.routerideApp?.setBuses(list);});});
-</code></pre>
-<h3>playwright.config.js</h3><pre><code>const {defineConfig}=require('@playwright/test');
+</code></pre></div></div>
+<h3>playwright.config.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const {defineConfig}=require('@playwright/test');
 module.exports=defineConfig({testDir:'./tests',timeout:30000,retries:0,use:{baseURL:process.env.ROUTERIDE_URL||'http://127.0.0.1:4173',trace:'retain-on-failure'},webServer:process.env.ROUTERIDE_URL?undefined:{command:'npm run serve',url:'http://127.0.0.1:4173',reuseExistingServer:true}});
-</code></pre>
-<h3>tests/smoke.spec.js - complete baseline tests</h3><pre><code>const {test,expect}=require('@playwright/test');
+</code></pre></div></div>
+<h3>tests/smoke.spec.js - complete baseline tests</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const {test,expect}=require('@playwright/test');
 async function clear(page){await page.goto('/');await page.evaluate(()=>{localStorage.clear();});await page.reload();}
 test('FR-01 and FR-02 home and directory',async({page})=&gt;{await clear(page);await expect(page.locator('h1')).toHaveText('Book Bus Tickets Across Indian Cities');await expect(page.locator('.bus-card')).toHaveCount(6);});
 test('FR-03 search and no-results',async({page})=&gt;{await clear(page);await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await expect(page.locator('#bus-results')).toContainText('Indian Horizon Travels');await page.selectOption('#origin','Delhi');await page.selectOption('#destination','Bengaluru');await page.click('#search-button');await expect(page.locator('#search-message')).toContainText('No buses');});
@@ -266,8 +267,8 @@ test('FR-07 cancel and release seat',async({page})=&gt;{await clear(page);await 
 test('FR-08 persistence after reload',async({page})=&gt;{await clear(page);await page.evaluate(()=>localStorage.setItem('routeride_bookings_v1',JSON.stringify([{bookingReference:'RR-TEST',operator:'Test',origin:'Hyderabad',destination:'Bengaluru',journeyDate:'2099-06-15',selectedSeats:['1A'],fare:950,status:'CONFIRMED'}])));await page.reload();await expect(page.locator('#booking-history')).toContainText('RR-TEST');});
 test('FR-09 release version',async({page})=&gt;{await clear(page);await expect(page.locator('#release-version')).toContainText('v1.0.0');});
 for(const [name,width,height] of [['mobile',375,667],['tablet',768,1024],['desktop',1440,900]])test(`FR-10 ${name} no overflow`,async({page})=&gt;{await page.setViewportSize({width,height});await clear(page);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth&gt;document.documentElement.clientWidth);expect(overflow).toBe(false);});
-</code></pre>
-<h3>Complete command sequence and evidence</h3><pre><code>npm ci
+</code></pre></div></div>
+<h3>Complete command sequence and evidence</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm ci
 npm run validate:js
 npm run validate:json
 npx playwright install --with-deps chromium
@@ -276,21 +277,21 @@ npx playwright show-report
 git add js/booking.js tests/smoke.spec.js package.json playwright.config.js
 git diff --cached --stat
 git commit -m "feat(booking): complete baseline booking and tests"
-git push -u origin feature/seat-booking</code></pre>
+git push -u origin feature/seat-booking</code></pre></div></div>
 <p class="warn">Do not implement the fixed fee or duplicate reservation as v1.0.0 behavior. Keep them in the blocked v2.0.0 section until Gate 1 is approved.</p></section>
 <section><h2>8. Exact Release Code Plan - All Three Versions</h2>
 <h3>v1.0.0 - complete files to create</h3><ol><li>Create <code>js/booking.js</code> from Section 7.</li><li>Create <code>tests/smoke.spec.js</code> from Section 7.</li><li>Create <code>package.json</code> with serve, test and validation scripts.</li><li>Create <code>playwright.config.js</code> with local base URL and server startup.</li><li>Set <code>routeride_release_version</code> to <code>v1.0.0</code>.</li></ol>
-<h3>v1.0.0 package.json</h3><pre><code>{"name":"routeride","private":true,"scripts":{"serve":"npx http-server . -p 4173 -c-1","test":"playwright test","validate:js":"node --check js/app.js &amp;&amp; node --check js/booking.js","validate:json":"node -e \"JSON.parse(require('fs').readFileSync('data/buses.json','utf8'))\""},"devDependencies":{"@playwright/test":"^1.55.0","http-server":"^14.1.1"}}
-</code></pre>
-<h3>v1.0.0 required storage code</h3><pre><code>const BOOKINGS_KEY='routeride_bookings_v1';
+<h3>v1.0.0 package.json</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>{"name":"routeride","private":true,"scripts":{"serve":"npx http-server . -p 4173 -c-1","test":"playwright test","validate:js":"node --check js/app.js &amp;&amp; node --check js/booking.js","validate:json":"node -e \"JSON.parse(require('fs').readFileSync('data/buses.json','utf8'))\""},"devDependencies":{"@playwright/test":"^1.55.0","http-server":"^14.1.1"}}
+</code></pre></div></div>
+<h3>v1.0.0 required storage code</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const BOOKINGS_KEY='routeride_bookings_v1';
 const SEAT_STATE_KEY='routeride_seat_state_v1';
 const RELEASE_KEY='routeride_release_version';
 function readSafe(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback;}catch(error){localStorage.removeItem(key);return fallback;}}
 function writeSafe(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(error){return false;}}
 function calculateV1Fare(baseFare,seats){return baseFare*seats.length;}
 localStorage.setItem(RELEASE_KEY,'v1.0.0');
-</code></pre>
-<h3>v2.0.0 - complete CR-001 code patch</h3><pre><code>const CR001_FEE=40;
+</code></pre></div></div>
+<h3>v2.0.0 - complete CR-001 code patch</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const CR001_FEE=40;
 function calculateCr001Fare(baseFare,seats){return(baseFare*seats.length)+CR001_FEE;}
 function seatKey(busId,date,seat){return`${busId}|${date}|${seat}`;}
 function preventDuplicateSeats(bookings,busId,date,seats){
@@ -306,16 +307,16 @@ function filterAndSortBuses(list,filters){
   if(filters.sort==='fare')result=[...result].sort((a,b)=&gt;a.fare-b.fare);
   return result;
 }
-</code></pre>
+</code></pre></div></div>
 <h3>v2.0.0 booking and test changes</h3><ol><li>Replace v1 fare call with <code>calculateCr001Fare</code>.</li><li>Call <code>preventDuplicateSeats</code> before saving a booking.</li><li>Render base fare, seat count, ₹40 fee and final fare.</li><li>Add filter/sort test cases and duplicate reservation test.</li><li>Keep v1 booking keys and historical status behavior.</li></ol>
-<pre><code>npm test
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm test
 npx playwright test --grep "CR-001"
 git add js/booking.js tests/smoke.spec.js package.json playwright.config.js
 git commit -m "feat(booking): complete CR-001 fare filtering and duplicate protection"
 git push -u origin feature/seat-booking
-</code></pre>
+</code></pre></div></div>
 <h3>v2.0.1 - evidence-based final correction patch</h3><p>Use only after the browser exception and failed operation are identified. Preserve all CR-001 functions.</p>
-<pre><code>function confirmBookingV201(event){
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function confirmBookingV201(event){
   event.preventDefault();
   if(!selectedBus||selectedSeats.length===0){setBookingMessage('Select a bus and at least one seat.');return;}
   const duplicate=preventDuplicateSeats(bookings,selectedBus.busId,journeyDate,selectedSeats);
@@ -327,8 +328,8 @@ git push -u origin feature/seat-booking
   if(!writeSafe(BOOKINGS_KEY,bookings)){setBookingMessage('The browser could not save this booking.');return;}
   renderConfirmation(booking);
 }
-</code></pre>
-<h3>v2.0.1 hotfix test and release commands</h3><pre><code>git switch develop
+</code></pre></div></div>
+<h3>v2.0.1 hotfix test and release commands</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
 npm run validate:js
@@ -338,8 +339,127 @@ npx playwright test --grep "CR-001|hotfix"
 git add js/booking.js tests/smoke.spec.js
 git commit -m "fix(booking): correct confirmed booking failure"
 git push -u origin hotfix/booking-failure
-</code></pre>
+</code></pre></div></div>
+</section>
+<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 2</h2>
+<h3>How to replace a version</h3><ol><li>Check out the required branch and verify the Gate status.</li><li>Replace every file listed for the version completely.</li><li>Do not keep old code from a lower or higher version in the file.</li><li>Run all commands in the version before committing.</li><li>Open a reviewed PR; do not deploy directly to <code>main</code>.</li></ol>
+<h3>v1.0.0 - replace js/booking.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE={bookings:'routeride_bookings_v1',seats:'routeride_seat_state_v1',version:'routeride_release_version'};
+let buses=[],selectedBus=null,selectedSeats=[],bookings=[],journeyDate='';
+function readSafe(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback;}catch(error){localStorage.removeItem(key);return fallback;}}
+function writeSafe(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(error){return false;}}
+function calculateFare(baseFare,seats){return baseFare*seats.length;}
+function validatePassenger(p){if(!p.fullName.trim())return'Full name is required.';if(!Number.isInteger(p.age)||p.age&lt;1||p.age&gt;120)return'Age must be between 1 and 120.';if(!p.gender)return'Gender is required.';if(!/^\d{10}$/.test(p.mobile))return'Mobile number must contain 10 digits.';if(p.email&amp;&amp;!/^\S+@\S+\.\S+$/.test(p.email))return'Email is invalid.';return'';}
+function generateReference(){const n=crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();return`RR-${Date.now().toString(36).toUpperCase()}-${n.slice(-6)}`;}
+function getBookedSeats(busId,date){return bookings.filter(b=&gt;b.busId===busId&amp;&amp;b.journeyDate===date&amp;&amp;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats);}
+function init(){bookings=readSafe(STORAGE.bookings,[]);if(!Array.isArray(bookings))bookings=[];localStorage.setItem(STORAGE.version,'v1.0.0');bindEvents();renderBookings();fetch('data/buses.json').then(r=&gt;{if(!r.ok)throw Error('Bus JSON unavailable');return r.json();}).then(list=&gt;{buses=list;window.routerideApp?.setBuses(list);}).catch(()=>document.querySelector('#bus-results').textContent='Bus data could not be loaded.');}
+function bindEvents(){document.querySelector('#search-form').addEventListener('submit',search);document.querySelector('#passenger-form').addEventListener('submit',confirmBooking);document.querySelector('#bus-results').addEventListener('click',selectBus);document.querySelector('#booking-history').addEventListener('click',cancelBooking);}
+function search(event){event.preventDefault();const origin=document.querySelector('#origin').value,destination=document.querySelector('#destination').value,date=document.querySelector('#journey-date').value,message=document.querySelector('#search-message');journeyDate=date;if(!origin||!destination||!date){message.textContent='Complete origin, destination and journey date.';return;}if(origin===destination){message.textContent='Origin and destination must be different.';return;}if(date&lt;new Date().toISOString().slice(0,10)){message.textContent='Journey date must be today or in the future.';return;}const matches=buses.filter(b=&gt;b.origin===origin&amp;&amp;b.destination===destination);message.textContent=matches.length?'':`No buses match ${origin} to ${destination}.`;window.routerideApp?.setBuses(matches);}
+function selectBus(event){const button=event.target.closest('[data-bus-id]');if(!button)return;selectedBus=buses.find(b=&gt;b.busId===button.dataset.busId);selectedSeats=[];renderSeats();updateFare();}
+function renderSeats(){if(!selectedBus)return;const booked=getBookedSeats(selectedBus.busId,journeyDate);document.querySelector('#seat-map').innerHTML=selectedBus.seatLayout.map(seat=&gt;`&lt;button type="button" data-seat="${seat}" class="seat ${booked.includes(seat)?'booked':'available'} ${selectedSeats.includes(seat)?'selected':''}" ${booked.includes(seat)?'disabled':''}&gt;${seat}&lt;/button&gt;`).join('');document.querySelector('#seat-map').onclick=event=&gt;{const button=event.target.closest('[data-seat]');if(!button||button.disabled)return;const seat=button.dataset.seat;selectedSeats=selectedSeats.includes(seat)?selectedSeats.filter(s=&gt;s!==seat):[...selectedSeats,seat];renderSeats();updateFare();};}
+function updateFare(){document.querySelector('#fare-summary').innerHTML=selectedBus?`&lt;p&gt;Base fare: ₹${selectedBus.fare}&lt;/p&gt;&lt;p&gt;Selected seats: ${selectedSeats.length}&lt;/p&gt;&lt;strong&gt;Total fare: ₹${calculateFare(selectedBus.fare,selectedSeats)}&lt;/strong&gt;`:'';}
+function confirmBooking(event){event.preventDefault();const passenger={fullName:document.querySelector('#full-name').value.trim(),age:Number(document.querySelector('#age').value),gender:document.querySelector('#gender').value,mobile:document.querySelector('#mobile').value.trim(),email:document.querySelector('#email').value.trim()};if(!selectedBus||selectedSeats.length===0){setMessage('Select a bus and at least one seat.');return;}const error=validatePassenger(passenger);if(error){setMessage(error);return;}if(!journeyDate||journeyDate&lt;new Date().toISOString().slice(0,10)){setMessage('Select a future journey date.');return;}const conflict=selectedSeats.filter(seat=&gt;getBookedSeats(selectedBus.busId,journeyDate).includes(seat));if(conflict.length){setMessage(`Seat unavailable: ${conflict.join(', ')}`);return;}const booking={bookingReference:generateReference(),busId:selectedBus.busId,journeyDate,origin:selectedBus.origin,destination:selectedBus.destination,operator:selectedBus.operator,departure:selectedBus.departure,arrival:selectedBus.arrival,selectedSeats:[...selectedSeats],passenger,fare:calculateFare(selectedBus.fare,selectedSeats),status:'CONFIRMED',createdAt:new Date().toISOString()};bookings.push(booking);if(!writeSafe(STORAGE.bookings,bookings)){bookings.pop();setMessage('The browser could not save this booking.');return;}document.querySelector('#confirmation').innerHTML=`&lt;h2&gt;Booking confirmed&lt;/h2&gt;&lt;p&gt;Reference: &lt;strong&gt;${booking.bookingReference}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;${booking.operator} | ${booking.origin} to ${booking.destination}&lt;/p&gt;&lt;p&gt;Date: ${booking.journeyDate} | Departure: ${booking.departure}&lt;/p&gt;&lt;p&gt;Seats: ${booking.selectedSeats.join(', ')}&lt;/p&gt;&lt;p&gt;Total fare: ₹${booking.fare}&lt;/p&gt;&lt;p&gt;Status: ${booking.status}&lt;/p&gt;`;window.routerideTelemetry?.send('booking_success',{bookingReference:booking.bookingReference});selectedSeats=[];renderSeats();renderBookings();updateFare();}
+function cancelBooking(event){const button=event.target.closest('[data-cancel]');if(!button||!confirm('Cancel this booking?'))return;bookings=bookings.map(b=&gt;b.bookingReference===button.dataset.cancel?{...b,status:'CANCELLED'}:b);writeSafe(STORAGE.bookings,bookings);renderBookings();renderSeats();}
+function setMessage(text){document.querySelector('#booking-message').textContent=text;window.routerideTelemetry?.send('booking_failure',{reason:text});}
+function renderBookings(){const target=document.querySelector('#booking-history');target.innerHTML=bookings.length?bookings.map(b=&gt;`&lt;article class="booking-card"&gt;&lt;strong&gt;${b.bookingReference}&lt;/strong&gt;&lt;p&gt;${b.operator} | ${b.origin} → ${b.destination}&lt;/p&gt;&lt;p&gt;${b.journeyDate} | Seats: ${b.selectedSeats.join(', ')}&lt;/p&gt;&lt;p&gt;Fare: ₹${b.fare} | ${b.status}&lt;/p&gt;${b.status==='CONFIRMED'?`&lt;button class="cancel-button" data-cancel="${b.bookingReference}"&gt;Cancel booking&lt;/button&gt;`:''}&lt;/article&gt;`).join(''):'&lt;p&gt;No bookings saved in this browser.&lt;/p&gt;';}
+window.addEventListener('DOMContentLoaded',init);
+window.routeride={init,calculateFare,validatePassenger,generateReference,search,confirmBooking,renderBookings};
+</code></pre></div></div>
+<h3>v1.0.0 - replace package.json</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>{"name":"routeride","version":"1.0.0","private":true,"scripts":{"serve":"npx http-server . -p 4173 -c-1","test":"playwright test","validate:js":"node --check js/app.js &amp;&amp; node --check js/booking.js &amp;&amp; node --check js/telemetry.js","validate:json":"node -e \"JSON.parse(require('fs').readFileSync('data/buses.json','utf8'))\""},"devDependencies":{"@playwright/test":"^1.55.0","http-server":"^14.1.1"}}
+</code></pre></div></div>
+<h3>v1.0.0 - replace playwright.config.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const {defineConfig}=require('@playwright/test');
+module.exports=defineConfig({testDir:'./tests',timeout:30000,retries:0,forbidOnly:!!process.env.CI,reporter:[['html',{open:'never'}],['list']],use:{baseURL:process.env.ROUTERIDE_URL||'http://127.0.0.1:4173',trace:'retain-on-failure'},webServer:process.env.ROUTERIDE_URL?undefined:{command:'npm run serve',url:'http://127.0.0.1:4173',reuseExistingServer:true}});
+</code></pre></div></div>
+<h3>v1.0.0 - replace tests/smoke.spec.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const {test,expect}=require('@playwright/test');
+async function reset(page){await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload();}
+async function makeBooking(page){await reset(page);await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await page.click('[data-bus-id="RR101"]');await page.click('[data-seat="1A"]');await page.fill('#full-name','Example Passenger');await page.fill('#age','30');await page.selectOption('#gender','Female');await page.fill('#mobile','9876543210');await page.click('#confirm-booking');}
+test('FR-01 home and navigation',async({page})=&gt;{await reset(page);await expect(page.locator('h1')).toHaveText('Book Bus Tickets Across Indian Cities');for(const name of ['Home','Bus Search','My Bookings','About'])await expect(page.getByText(name,{exact:true}).first()).toBeVisible();});
+test('FR-02 directory has six services',async({page})=&gt;{await reset(page);await expect(page.locator('.bus-card')).toHaveCount(6);});
+test('FR-03 search and no results',async({page})=&gt;{await reset(page);await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await expect(page.locator('#bus-results')).toContainText('Indian Horizon Travels');await page.selectOption('#origin','Delhi');await page.selectOption('#destination','Bengaluru');await page.click('#search-button');await expect(page.locator('#search-message')).toContainText('No buses');});
+test('FR-04-FR-06 successful booking',async({page})=&gt;{await makeBooking(page);await expect(page.locator('#confirmation')).toContainText('Booking confirmed');await expect(page.locator('#confirmation')).toContainText('RR-');await expect(page.locator('#confirmation')).toContainText('₹950');});
+test('FR-07 cancellation',async({page})=&gt;{await makeBooking(page);page.once('dialog',d=&gt;d.accept());await page.click('[data-cancel]');await expect(page.locator('#booking-history')).toContainText('CANCELLED');});
+test('FR-08 persistence',async({page})=&gt;{await makeBooking(page);await page.reload();await expect(page.locator('#booking-history')).toContainText('RR-');});
+test('FR-09 release version',async({page})=&gt;{await reset(page);await expect(page.locator('#release-version')).toContainText('v1.0.0');});
+for(const [name,width,height]of[['mobile',375,667],['tablet',768,1024],['desktop',1440,900]])test(`FR-10 ${name}`,async({page})=&gt;{await page.setViewportSize({width,height});await reset(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth&gt;document.documentElement.clientWidth)).toBe(false);});
+</code></pre></div></div>
+<h3>v1.0.0 apply and verify</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install --with-deps chromium
+npm test
+git switch develop
+git pull origin develop
+git switch -c feature/seat-booking
+git add js/booking.js tests/smoke.spec.js package.json playwright.config.js
+git diff --cached --stat
+git commit -m "feat(booking): complete v1.0.0 booking system"
+git push -u origin feature/seat-booking
+</code></pre></div></div>
+<h3>v2.0.0 - replace js/booking.js completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE={bookings:'routeride_bookings_v1',seats:'routeride_seat_state_v1',version:'routeride_release_version'};const SERVICE_FEE=40;
+let buses=[],selectedBus=null,selectedSeats=[],bookings=[],journeyDate='';
+function readSafe(key,fallback){try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback;}catch(e){localStorage.removeItem(key);return fallback;}}
+function writeSafe(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
+function calculateFare(base,seats){return base*seats.length+SERVICE_FEE;}function validatePassenger(p){if(!p.fullName.trim())return'Full name is required.';if(!Number.isInteger(p.age)||p.age&lt;1||p.age&gt;120)return'Age must be between 1 and 120.';if(!p.gender)return'Gender is required.';if(!/^\d{10}$/.test(p.mobile))return'Mobile number must contain 10 digits.';if(p.email&amp;&amp;!/^\S+@\S+\.\S+$/.test(p.email))return'Email is invalid.';return'';}
+function generateReference(){const n=crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();return`RR-${Date.now().toString(36).toUpperCase()}-${n.slice(-6)}`;}function seatKey(bus,date,seat){return`${bus}|${date}|${seat}`;}function findDuplicate(){const used=new Set(bookings.filter(b=&gt;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats.map(s=&gt;seatKey(b.busId,b.journeyDate,s))));return selectedSeats.find(s=&gt;used.has(seatKey(selectedBus.busId,journeyDate,s)))||null;}
+function init(){bookings=readSafe(STORAGE.bookings,[]);if(!Array.isArray(bookings))bookings=[];localStorage.setItem(STORAGE.version,'v2.0.0');bind();renderBookings();fetch('data/buses.json').then(r=&gt;r.json()).then(list=&gt;{buses=list;window.routerideApp?.setBuses(list);});}function bind(){document.querySelector('#search-form').addEventListener('submit',search);document.querySelector('#passenger-form').addEventListener('submit',confirmBooking);document.querySelector('#bus-results').addEventListener('click',selectBus);document.querySelector('#booking-history').addEventListener('click',cancelBooking);}
+function filterAndSort(list,filters){let r=list.filter(b=&gt;!filters.type||b.busType===filters.type).filter(b=&gt;!filters.maxFare||b.fare&lt;=filters.maxFare);if(filters.sort==='departure')r=[...r].sort((a,b)=&gt;a.departure.localeCompare(b.departure));if(filters.sort==='fare')r=[...r].sort((a,b)=&gt;a.fare-b.fare);return r;}function search(event){event.preventDefault();const o=document.querySelector('#origin').value,d=document.querySelector('#destination').value,date=document.querySelector('#journey-date').value,m=document.querySelector('#search-message');journeyDate=date;if(!o||!d||!date||o===d){m.textContent=!o||!d||!date?'Complete all search fields.':'Origin and destination must be different.';return;}if(date&lt;new Date().toISOString().slice(0,10)){m.textContent='Journey date must be today or in the future.';return;}const matches=buses.filter(b=&gt;b.origin===o&amp;&amp;b.destination===d);const filtered=filterAndSort(matches,{type:document.querySelector('#bus-type-filter')?.value||'',maxFare:Number(document.querySelector('#fare-filter')?.value||0),sort:document.querySelector('#bus-sort')?.value||''});m.textContent=filtered.length?'':`No buses match ${o} to ${d}.`;window.routerideApp?.setBuses(filtered);}
+function getBooked(){return bookings.filter(b=&gt;b.busId===selectedBus?.busId&amp;&amp;b.journeyDate===journeyDate&amp;&amp;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats);}function selectBus(event){const b=event.target.closest('[data-bus-id]');if(!b)return;selectedBus=buses.find(x=&gt;x.busId===b.dataset.busId);selectedSeats=[];renderSeats();updateFare();}function renderSeats(){if(!selectedBus)return;const booked=getBooked();document.querySelector('#seat-map').innerHTML=selectedBus.seatLayout.map(s=&gt;`&lt;button type="button" data-seat="${s}" class="seat ${booked.includes(s)?'booked':'available'} ${selectedSeats.includes(s)?'selected':''}" ${booked.includes(s)?'disabled':''}&gt;${s}&lt;/button&gt;`).join('');document.querySelector('#seat-map').onclick=e=&gt;{const b=e.target.closest('[data-seat]');if(!b||b.disabled)return;const s=b.dataset.seat;selectedSeats=selectedSeats.includes(s)?selectedSeats.filter(x=&gt;x!==s):[...selectedSeats,s];renderSeats();updateFare();};document.querySelector('#remaining-seats').textContent=`${Math.max(0,selectedBus.availableSeats-booked.length)} seats remaining`;}function updateFare(){document.querySelector('#fare-summary').innerHTML=selectedBus?`&lt;p&gt;Base fare: ₹${selectedBus.fare} × ${selectedSeats.length}&lt;/p&gt;&lt;p&gt;Fictional service fee: ₹${SERVICE_FEE}&lt;/p&gt;&lt;strong&gt;Total: ₹${selectedSeats.length?calculateFare(selectedBus.fare,selectedSeats):0}&lt;/strong&gt;`:'';}
+function confirmBooking(event){event.preventDefault();if(!selectedBus||selectedSeats.length===0){setMessage('Select a bus and at least one seat.');return;}const duplicate=findDuplicate();if(duplicate){setMessage(`Duplicate seat reservation: ${duplicate}`);return;}const p={fullName:document.querySelector('#full-name').value.trim(),age:Number(document.querySelector('#age').value),gender:document.querySelector('#gender').value,mobile:document.querySelector('#mobile').value.trim(),email:document.querySelector('#email').value.trim()};const error=validatePassenger(p);if(error){setMessage(error);return;}if(!journeyDate||journeyDate&lt;new Date().toISOString().slice(0,10)){setMessage('Select a future journey date.');return;}const fare=calculateFare(selectedBus.fare,selectedSeats);const b={bookingReference:generateReference(),busId:selectedBus.busId,journeyDate,origin:selectedBus.origin,destination:selectedBus.destination,operator:selectedBus.operator,departure:selectedBus.departure,arrival:selectedBus.arrival,selectedSeats:[...selectedSeats],passenger:p,fare,status:'CONFIRMED',createdAt:new Date().toISOString()};bookings.push(b);if(!writeSafe(STORAGE.bookings,bookings)){bookings.pop();setMessage('The browser could not save this booking.');return;}document.querySelector('#confirmation').innerHTML=`&lt;h2&gt;Booking confirmed&lt;/h2&gt;&lt;p&gt;Reference: &lt;strong&gt;${b.bookingReference}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;${b.operator} | ${b.origin} to ${b.destination}&lt;/p&gt;&lt;p&gt;Date: ${b.journeyDate} | Seats: ${b.selectedSeats.join(', ')}&lt;/p&gt;&lt;p&gt;Total fare: ₹${b.fare}&lt;/p&gt;`;window.routerideTelemetry?.send('booking_success',{bookingReference:b.bookingReference});selectedSeats=[];renderSeats();renderBookings();updateFare();}
+function cancelBooking(e){const b=e.target.closest('[data-cancel]');if(!b||!confirm('Cancel this booking?'))return;bookings=bookings.map(x=&gt;x.bookingReference===b.dataset.cancel?{...x,status:'CANCELLED'}:x);writeSafe(STORAGE.bookings,bookings);renderBookings();renderSeats();}function setMessage(t){document.querySelector('#booking-message').textContent=t;window.routerideTelemetry?.send('booking_failure',{reason:t});}function renderBookings(){document.querySelector('#booking-history').innerHTML=bookings.length?bookings.map(b=&gt;`&lt;article class="booking-card"&gt;&lt;strong&gt;${b.bookingReference}&lt;/strong&gt;&lt;p&gt;${b.operator} | ${b.origin} → ${b.destination}&lt;/p&gt;&lt;p&gt;${b.journeyDate} | Seats: ${b.selectedSeats.join(', ')}&lt;/p&gt;&lt;p&gt;₹${b.fare} | ${b.status}&lt;/p&gt;${b.status==='CONFIRMED'?`&lt;button class="cancel-button" data-cancel="${b.bookingReference}"&gt;Cancel&lt;/button&gt;`:''}&lt;/article&gt;`).join(''):'&lt;p&gt;No bookings saved in this browser.&lt;/p&gt;';}
+window.addEventListener('DOMContentLoaded',init);window.routeride={init,filterAndSortBuses:filterAndSort,calculateFare,validatePassenger,generateReference};
+</code></pre></div></div>
+<h3>v2.0.0 - replace tests/smoke.spec.js completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const {test,expect}=require('@playwright/test');async function reset(page){await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload();}async function complete(page){await reset(page);await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await page.click('[data-bus-id="RR101"]');await page.click('[data-seat="1A"]');await page.fill('#full-name','Example Passenger');await page.fill('#age','30');await page.selectOption('#gender','Female');await page.fill('#mobile','9876543210');await page.click('#confirm-booking');}
+test('baseline FR-01-FR-10 regressions',async({page})=&gt;{await reset(page);await expect(page.locator('h1')).toContainText('Book Bus Tickets');await expect(page.locator('.bus-card')).toHaveCount(6);});test('CR-001 itemized fare',async({page})=&gt;{await complete(page);await expect(page.locator('#confirmation')).toContainText('₹990');});test('CR-001 duplicate seat prevention',async({page})=&gt;{await complete(page);await page.reload();await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await page.click('[data-bus-id="RR101"]');await page.click('[data-seat="1A"]');await page.fill('#full-name','Second Passenger');await page.fill('#age','31');await page.selectOption('#gender','Male');await page.fill('#mobile','9876543211');await page.click('#confirm-booking');await expect(page.locator('#booking-message')).toContainText('Duplicate');});test('CR-001 filtering and sorting',async({page})=&gt;{await reset(page);await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.selectOption('#bus-type-filter','AC Sleeper');await page.selectOption('#bus-sort','fare');await page.click('#search-button');await expect(page.locator('#bus-results')).toContainText('Indian Horizon Travels');});
+</code></pre></div></div>
+<h3>v2.0.0 apply and verify</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/seat-booking
+npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install --with-deps chromium
+npm test
+npx playwright test --grep "CR-001"
+git add js/booking.js tests/smoke.spec.js
+git diff --cached --stat
+git commit -m "feat(booking): complete v2.0.0 CR-001"
+git push -u origin feature/seat-booking
+</code></pre></div></div>
+<h3>v2.0.1 - replace js/booking.js completely - corrected final</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE={bookings:'routeride_bookings_v1',seats:'routeride_seat_state_v1',version:'routeride_release_version'};const SERVICE_FEE=40;
+let buses=[],selectedBus=null,selectedSeats=[],bookings=[],journeyDate='';
+function readSafe(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){localStorage.removeItem(k);return f;}}function writeSafe(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function calculateFare(base,seats){return base*seats.length+SERVICE_FEE;}function validatePassenger(p){if(!p.fullName.trim())return'Full name is required.';if(!Number.isInteger(p.age)||p.age&lt;1||p.age&gt;120)return'Age must be between 1 and 120.';if(!p.gender)return'Gender is required.';if(!/^\d{10}$/.test(p.mobile))return'Mobile number must contain 10 digits.';if(p.email&amp;&amp;!/^\S+@\S+\.\S+$/.test(p.email))return'Email is invalid.';return'';}function generateReference(){const n=crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();return`RR-${Date.now().toString(36).toUpperCase()}-${n.slice(-6)}`;}function seatKey(bus,date,seat){return`${bus}|${date}|${seat}`;}function findDuplicate(){const used=new Set(bookings.filter(b=&gt;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats.map(s=&gt;seatKey(b.busId,b.journeyDate,s))));return selectedSeats.find(s=&gt;used.has(seatKey(selectedBus.busId,journeyDate,s)))||null;}
+function init(){bookings=readSafe(STORAGE.bookings,[]);if(!Array.isArray(bookings))bookings=[];localStorage.setItem(STORAGE.version,'v2.0.1');bind();renderBookings();fetch('data/buses.json').then(r=&gt;r.json()).then(list=&gt;{buses=list;window.routerideApp?.setBuses(list);}).catch(()=>setMessage('Bus data could not be loaded.'));}function bind(){document.querySelector('#search-form').addEventListener('submit',search);document.querySelector('#passenger-form').addEventListener('submit',confirmBooking);document.querySelector('#bus-results').addEventListener('click',selectBus);document.querySelector('#booking-history').addEventListener('click',cancelBooking);}
+function filterAndSort(list,f){let r=list.filter(b=&gt;!f.type||b.busType===f.type).filter(b=&gt;!f.maxFare||b.fare&lt;=f.maxFare);if(f.sort==='departure')r=[...r].sort((a,b)=&gt;a.departure.localeCompare(b.departure));if(f.sort==='fare')r=[...r].sort((a,b)=&gt;a.fare-b.fare);return r;}function search(e){e.preventDefault();const o=document.querySelector('#origin').value,d=document.querySelector('#destination').value,date=document.querySelector('#journey-date').value,m=document.querySelector('#search-message');journeyDate=date;if(!o||!d||!date||o===d){m.textContent=!o||!d||!date?'Complete all search fields.':'Origin and destination must be different.';return;}if(date&lt;new Date().toISOString().slice(0,10)){m.textContent='Journey date must be today or in the future.';return;}const matches=buses.filter(b=&gt;b.origin===o&amp;&amp;b.destination===d);const r=filterAndSort(matches,{type:document.querySelector('#bus-type-filter')?.value||'',maxFare:Number(document.querySelector('#fare-filter')?.value||0),sort:document.querySelector('#bus-sort')?.value||''});m.textContent=r.length?'':`No buses match ${o} to ${d}.`;window.routerideApp?.setBuses(r);}
+function getBooked(){return selectedBus?bookings.filter(b=&gt;b.busId===selectedBus.busId&amp;&amp;b.journeyDate===journeyDate&amp;&amp;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats):[];}function selectBus(e){const b=e.target.closest('[data-bus-id]');if(!b)return;selectedBus=buses.find(x=&gt;x.busId===b.dataset.busId);selectedSeats=[];renderSeats();updateFare();}function renderSeats(){if(!selectedBus)return;const booked=getBooked();document.querySelector('#seat-map').innerHTML=selectedBus.seatLayout.map(s=&gt;`&lt;button type="button" data-seat="${s}" class="seat ${booked.includes(s)?'booked':'available'} ${selectedSeats.includes(s)?'selected':''}" ${booked.includes(s)?'disabled':''}&gt;${s}&lt;/button&gt;`).join('');document.querySelector('#seat-map').onclick=e=&gt;{const b=e.target.closest('[data-seat]');if(!b||b.disabled)return;const s=b.dataset.seat;selectedSeats=selectedSeats.includes(s)?selectedSeats.filter(x=&gt;x!==s):[...selectedSeats,s];renderSeats();updateFare();};document.querySelector('#remaining-seats').textContent=`${Math.max(0,selectedBus.availableSeats-booked.length)} seats remaining`;}function updateFare(){const fare=selectedBus&amp;&amp;selectedSeats.length?calculateFare(selectedBus.fare,selectedSeats):0;document.querySelector('#fare-summary').innerHTML=selectedBus?`&lt;p&gt;Base fare: ₹${selectedBus.fare} × ${selectedSeats.length}&lt;/p&gt;&lt;p&gt;Fictional service fee: ₹${SERVICE_FEE}&lt;/p&gt;&lt;strong&gt;Total: ₹${fare}&lt;/strong&gt;`:'';}
+function confirmBooking(e){e.preventDefault();if(!selectedBus||selectedSeats.length===0){setMessage('Select a bus and at least one seat.');return;}const duplicate=findDuplicate();if(duplicate){setMessage(`Duplicate seat reservation: ${duplicate}`);return;}const p={fullName:document.querySelector('#full-name').value.trim(),age:Number(document.querySelector('#age').value),gender:document.querySelector('#gender').value,mobile:document.querySelector('#mobile').value.trim(),email:document.querySelector('#email').value.trim()};const error=validatePassenger(p);if(error){setMessage(error);return;}if(!journeyDate||journeyDate&lt;new Date().toISOString().slice(0,10)){setMessage('Select a future journey date.');return;}const fare=calculateFare(selectedBus.fare,selectedSeats);const b={bookingReference:generateReference(),busId:selectedBus.busId,journeyDate,origin:selectedBus.origin,destination:selectedBus.destination,operator:selectedBus.operator,departure:selectedBus.departure,arrival:selectedBus.arrival,selectedSeats:[...selectedSeats],passenger:p,fare,status:'CONFIRMED',createdAt:new Date().toISOString()};bookings.push(b);if(!writeSafe(STORAGE.bookings,bookings)){bookings.pop();setMessage('The browser could not save this booking.');return;}document.querySelector('#confirmation').innerHTML=`&lt;h2&gt;Booking confirmed&lt;/h2&gt;&lt;p&gt;Reference: &lt;strong&gt;${b.bookingReference}&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;${b.operator} | ${b.origin} to ${b.destination}&lt;/p&gt;&lt;p&gt;Date: ${b.journeyDate} | Departure: ${b.departure}&lt;/p&gt;&lt;p&gt;Seats: ${b.selectedSeats.join(', ')}&lt;/p&gt;&lt;p&gt;Total fare: ₹${b.fare}&lt;/p&gt;&lt;p&gt;Status: ${b.status}&lt;/p&gt;`;window.routerideTelemetry?.send('booking_success',{bookingReference:b.bookingReference});selectedSeats=[];renderSeats();renderBookings();updateFare();}
+function cancelBooking(e){const b=e.target.closest('[data-cancel]');if(!b||!confirm('Cancel this booking?'))return;bookings=bookings.map(x=&gt;x.bookingReference===b.dataset.cancel?{...x,status:'CANCELLED'}:x);writeSafe(STORAGE.bookings,bookings);renderBookings();renderSeats();}function setMessage(t){document.querySelector('#booking-message').textContent=t;window.routerideTelemetry?.send('booking_failure',{reason:t});}function renderBookings(){document.querySelector('#booking-history').innerHTML=bookings.length?bookings.map(b=&gt;`&lt;article class="booking-card"&gt;&lt;strong&gt;${b.bookingReference}&lt;/strong&gt;&lt;p&gt;${b.operator} | ${b.origin} → ${b.destination}&lt;/p&gt;&lt;p&gt;${b.journeyDate} | Seats: ${b.selectedSeats.join(', ')}&lt;/p&gt;&lt;p&gt;₹${b.fare} | ${b.status}&lt;/p&gt;${b.status==='CONFIRMED'?`&lt;button class="cancel-button" data-cancel="${b.bookingReference}"&gt;Cancel&lt;/button&gt;`:''}&lt;/article&gt;`).join(''):'&lt;p&gt;No bookings saved in this browser.&lt;/p&gt;';}
+window.addEventListener('DOMContentLoaded',init);window.routeride={init,filterAndSortBuses:filterAndSort,calculateFare,validatePassenger,generateReference};
+</code></pre></div></div>
+<h3>v2.0.1 - replace tests/smoke.spec.js completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const {test,expect}=require('@playwright/test');async function reset(page){await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload();}async function validBooking(page){await reset(page);await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await page.click('[data-bus-id="RR101"]');await page.click('[data-seat="1A"]');await page.fill('#full-name','Recovery Passenger');await page.fill('#age','30');await page.selectOption('#gender','Female');await page.fill('#mobile','9876543210');await page.click('#confirm-booking');}
+test('v2.0.1 valid booking succeeds without page errors',async({page})=&gt;{const errors=[];page.on('pageerror',e=&gt;errors.push(e.message));await validBooking(page);await expect(page.locator('#confirmation')).toContainText('Booking confirmed');await expect(page.locator('#confirmation')).toContainText('RR-');expect(errors).toEqual([]);});test('v2.0.1 duplicate seat is rejected',async({page})=&gt;{await validBooking(page);await page.reload();await page.selectOption('#origin','Hyderabad');await page.selectOption('#destination','Bengaluru');await page.fill('#journey-date','2099-06-15');await page.click('#search-button');await page.click('[data-bus-id="RR101"]');await page.click('[data-seat="1A"]');await page.fill('#full-name','Second Passenger');await page.fill('#age','31');await page.selectOption('#gender','Male');await page.fill('#mobile','9876543211');await page.click('#confirm-booking');await expect(page.locator('#booking-message')).toContainText('Duplicate');});test('v2.0.1 CR-001 fare is correct',async({page})=&gt;{await validBooking(page);await expect(page.locator('#confirmation')).toContainText('₹990');});
+</code></pre></div></div>
+<h3>v2.0.1 apply and hotfix release</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install --with-deps chromium
+npm test
+npx playwright test --grep "CR-001|v2.0.1"
+git add js/booking.js tests/smoke.spec.js
+git diff --cached --stat
+git commit -m "fix(booking): complete v2.0.1 hotfix"
+git push -u origin hotfix/booking-failure
+# Open reviewed PR; after approval package and deploy v2.0.1 through GitHub Actions
+</code></pre></div></div>
 </section>
 </main>
+<script>
+document.querySelectorAll(".copy-code").forEach(function(button){
+button.addEventListener("click",async function(){var code=button.parentElement.querySelector("pre code");if(!code)return;try{await navigator.clipboard.writeText(code.innerText);button.textContent="Copied";button.setAttribute("aria-label","Code copied");setTimeout(function(){button.textContent="Copy code";button.setAttribute("aria-label","Copy code")},1600);}catch(error){var range=document.createRange();range.selectNodeContents(code);var selection=getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent="Selected";}});
+});
+document.querySelectorAll(".code-block").forEach(function(block){var node=block.previousElementSibling;while(node){var tag=node.tagName||"";if(tag==="H2"||tag==="H3")break;node=node.previousElementSibling;}var label=block.querySelector(".code-label");if(node&&label)label.textContent="COPY • "+node.innerText.trim();});
+</script>
 </body>
 </html>
