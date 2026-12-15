@@ -440,7 +440,61 @@ git tag -a v2.0.1 -m "RouteRide corrective hotfix"
 git push origin v2.0.1
 </code></pre></div></div>
 </section>
-<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 4</h2>
+<section><h2>9. Pull Request Process - Member 4</h2>
+<h3>v1.0.0 CI/CD PR</h3>
+<ol><li>Create <code>feature/cicd-pipeline</code> from develop.</li><li>Add PR validation and deployment workflows.</li><li>Run local validation and Playwright tests.</li><li>Open a PR into <code>develop</code>.</li><li>Request review from Members 1, 2, 3, and 5.</li></ol>
+<pre><code>git switch develop
+git pull origin develop
+git switch -c feature/cicd-pipeline
+git add .github/workflows/pr-check.yml .github/workflows/deploy.yml README.md FLOW.md
+git commit -m "feat(devops): add RouteRide v1.0.0 CI/CD"
+git push -u origin feature/cicd-pipeline</code></pre>
+<h3>PR description template</h3><pre><code>## Summary
+- Added PR validation and main deployment workflows.
+
+## Files Changed
+- .github/workflows/pr-check.yml
+- .github/workflows/deploy.yml
+- README.md
+- FLOW.md
+
+## Verification
+- npm run validate:js
+- npm run validate:json
+- npm test
+- Artifact packaging
+- HTTP and browser verification status recorded separately
+
+## Security
+- No credentials or private keys committed.
+- Existing approved secrets and deployment access only.</code></pre>
+<h3>Version release PR flow</h3><pre><code># Feature PR
+feature/cicd-pipeline -> develop
+
+# Integration PR after Gate 1
+ develop -> main
+
+# v2.0.0 incident PR
+feature/cicd-pipeline -> develop
+# Deploy only to approved training environment.
+
+# v2.0.1 hotfix PR
+hotfix/booking-failure -> develop
+
+# Final recovery release PR
+develop -> main
+</code></pre>
+<h3>Hotfix PR commands</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git add .github/workflows README.md FLOW.md
+git commit -m "fix(devops): deploy and verify RouteRide v2.0.1 recovery"
+git push -u origin hotfix/booking-failure
+# Open PR hotfix/booking-failure -> develop.
+# Request review from all five members.
+# Create develop -> main PR only after Gate 3 approval.</code></pre>
+</section>
+<section><h2>10. COPY-PASTE RELEASE PACKAGES - MEMBER 4</h2>
 <h3>v1.0.0 - replace pr-check.yml completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>name: RouteRide PR Validation
 on:
   pull_request:

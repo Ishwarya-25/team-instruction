@@ -385,7 +385,58 @@ Alert resolved time:
 Unavailable source limitation:
 </code></pre></div></div>
 </section>
-<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 5</h2>
+<section><h2>9. Pull Request Process - Member 5</h2>
+<h3>v1.0.0 observability PR</h3>
+<ol><li>Create <code>feature/observability</code> from develop.</li><li>Add monitoring, telemetry and incident template files.</li><li>Verify configuration syntax and available collectors.</li><li>Open a PR into <code>develop</code>.</li><li>Request review from Members 2, 3, and 4.</li></ol>
+<pre><code>git switch develop
+git pull origin develop
+git switch -c feature/observability
+git add monitoring/prometheus.yml monitoring/alerts.yml monitoring/alloy-config.alloy monitoring/grafana-dashboard.json monitoring/k6-loadtest.js js/telemetry.js docs/INCIDENT_REPORT_TEMPLATE.md
+git commit -m "feat(observability): add RouteRide v1.0.0 monitoring"
+git push -u origin feature/observability</code></pre>
+<h3>PR description template</h3><pre><code>## Summary
+- Added Prometheus, Blackbox, Loki, Alloy, Tempo, Grafana and browser telemetry configuration.
+
+## Files Changed
+- monitoring/prometheus.yml
+- monitoring/alerts.yml
+- monitoring/alloy-config.alloy
+- monitoring/grafana-dashboard.json
+- monitoring/k6-loadtest.js
+- js/telemetry.js
+- docs/INCIDENT_REPORT_TEMPLATE.md
+
+## Verification
+- Prometheus target status
+- Blackbox status
+- Loki or unavailable reason
+- Tempo or unavailable reason
+- Browser telemetry or blocked reason
+- k6 bounded test result
+- Alert firing/resolved evidence
+
+## No fabricated data
+- Every metric and telemetry result is marked actual or unavailable.</code></pre>
+<h3>v2.0.0 incident monitoring PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/observability
+git add monitoring js/telemetry.js docs/INCIDENT_REPORT_TEMPLATE.md
+git commit -m "feat(observability): add v2.0.0 incident evidence"
+git push -u origin feature/observability
+# Open PR: feature/observability -> develop
+# Request review from Members 2, 3, and 4.
+# Include only actual HTTP, browser, load-test and telemetry evidence.</code></pre>
+<h3>v2.0.1 recovery monitoring PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git add monitoring js/telemetry.js docs/INCIDENT_REPORT_TEMPLATE.md
+git commit -m "fix(observability): record v2.0.1 recovery evidence"
+git push -u origin hotfix/booking-failure
+# Open PR: hotfix/booking-failure -> develop
+# Request review from Members 2, 3, and 4.
+# Open develop -> main release PR only after Gate 3 approval.</code></pre>
+</section>
+<section><h2>10. COPY-PASTE RELEASE PACKAGES - MEMBER 5</h2>
 <h3>v1.0.0 - replace prometheus.yml completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>global:
   scrape_interval: 15s
   evaluation_interval: 15s

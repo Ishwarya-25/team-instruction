@@ -341,7 +341,59 @@ git commit -m "fix(booking): correct confirmed booking failure"
 git push -u origin hotfix/booking-failure
 </code></pre></div></div>
 </section>
-<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 2</h2>
+<section><h2>9. Pull Request Process - Member 2</h2>
+<h3>v1.0.0 feature PR</h3>
+<ol><li>Create <code>feature/seat-booking</code> from the latest <code>develop</code>.</li><li>Replace only <code>js/booking.js</code>, <code>tests/smoke.spec.js</code>, <code>package.json</code>, and <code>playwright.config.js</code>.</li><li>Run JavaScript/JSON validation and all Playwright tests.</li><li>Push and open a PR into <code>develop</code>.</li><li>Request review from Member 1 and Member 4.</li></ol>
+<pre><code>git switch develop
+git pull origin develop
+git switch -c feature/seat-booking
+git add js/booking.js tests/smoke.spec.js package.json playwright.config.js
+git diff --cached --stat
+git commit -m "feat(booking): complete RouteRide v1.0.0 booking system"
+git push -u origin feature/seat-booking</code></pre>
+<h3>PR title and description</h3><pre><code>feat(booking): complete RouteRide v1.0.0 booking system
+
+## Summary
+- Added search, seat selection, passenger validation, fare calculation, confirmation and cancellation.
+- Added safe localStorage handling and baseline Playwright tests.
+
+## Files Changed
+- js/booking.js
+- tests/smoke.spec.js
+- package.json
+- playwright.config.js
+
+## Requirements
+- FR-03 through FR-09
+
+## Verification
+- npm run validate:js
+- npm run validate:json
+- npm test
+
+## Browser evidence
+- Add booking, persistence and cancellation screenshots or reports.</code></pre>
+<h3>v2.0.0 CR-001 PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/seat-booking
+git add js/booking.js tests/smoke.spec.js
+git commit -m "feat(booking): implement CR-001 filters fare and duplicate protection"
+git push -u origin feature/seat-booking
+# Open PR: feature/seat-booking -> develop
+# Request review from Member 1 and Member 4.
+# Include CR-001 tests and baseline regression results.</code></pre>
+<h3>v2.0.1 hotfix PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git add js/booking.js tests/smoke.spec.js
+git commit -m "fix(booking): correct v2.0.0 booking confirmation failure"
+git push -u origin hotfix/booking-failure
+# Open PR: hotfix/booking-failure -> develop
+# Request review from Member 1 and Member 4.
+# Document the evidence-supported root cause and regression test.</code></pre>
+<h3>PR merge checklist</h3><ul><li>Tests pass locally and in GitHub Actions.</li><li>No secrets or real passenger data are committed.</li><li>One other member has reviewed and approved.</li><li>Gate status is approved before a future release PR is opened.</li></ul>
+</section>
+<section><h2>10. COPY-PASTE RELEASE PACKAGES - MEMBER 2</h2>
 <h3>How to replace a version</h3><ol><li>Check out the required branch and verify the Gate status.</li><li>Replace every file listed for the version completely.</li><li>Do not keep old code from a lower or higher version in the file.</li><li>Run all commands in the version before committing.</li><li>Open a reviewed PR; do not deploy directly to <code>main</code>.</li></ol>
 <h3>v1.0.0 - replace js/booking.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE={bookings:'routeride_bookings_v1',seats:'routeride_seat_state_v1',version:'routeride_release_version'};
 let buses=[],selectedBus=null,selectedSeats=[],bookings=[],journeyDate='';

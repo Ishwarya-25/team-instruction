@@ -322,7 +322,69 @@ git commit -m "fix(ui): restore booking confirmation recovery"
 git push -u origin hotfix/booking-failure
 </code></pre></div></div>
 </section>
-<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 1</h2>
+<section><h2>9. Pull Request Process - Member 1</h2>
+<h3>v1.0.0 feature PR</h3>
+<ol><li>Check out develop and create <code>feature/bus-directory</code>.</li><li>Replace only the assigned UI files: <code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code>, and <code>data/buses.json</code>.</li><li>Run validation and Playwright tests before pushing.</li><li>Push the branch and open a PR into <code>develop</code>.</li><li>Request review from Member 2 and Member 4.</li></ol>
+<pre><code>git switch develop
+git pull origin develop
+git switch -c feature/bus-directory
+git add index.html css/styles.css js/app.js data/buses.json
+git diff --stat
+git diff --cached
+git commit -m "feat(ui): complete RouteRide v1.0.0 baseline"
+git push -u origin feature/bus-directory</code></pre>
+<h3>PR title</h3><pre><code>feat(ui): complete RouteRide v1.0.0 baseline</code></pre>
+<h3>PR description template</h3><pre><code>## Summary
+- Implemented the RouteRide v1.0.0 UI.
+- Added home, search, directory, seat map, passenger form, confirmation and My Bookings.
+
+## Requirements
+- FR-01 to FR-10
+
+## Files Changed
+- index.html
+- css/styles.css
+- js/app.js
+- data/buses.json
+
+## Verification
+- npm run validate:js
+- npm run validate:json
+- npm test
+- Mobile 375x667, tablet 768x1024, desktop 1440x900
+
+## Screenshots
+- Add desktop and mobile screenshots.
+
+## Known limitations
+- List only verified limitations. None should be invented.</code></pre>
+<h3>Review and merge rules</h3><ul><li>Resolve every reviewer comment.</li><li>Do not merge with failing checks.</li><li>Update the branch from <code>develop</code> before merge if needed.</li><li>Do not open a v2.0.0 PR until Gate 1 is approved.</li></ul>
+<pre><code>git fetch origin
+git switch feature/bus-directory
+git merge origin/develop
+npm test
+git push
+</code></pre>
+<h3>v2.0.0 PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/bus-directory
+git add index.html css/styles.css js/app.js
+git commit -m "feat(ui): implement RouteRide v2.0.0 CR-001 UI"
+git push -u origin feature/bus-directory
+# Open PR: feature/bus-directory -> develop
+# Request review from Member 2 and Member 4.
+# Merge only after Gate 2 incident evidence and CR-001 tests pass.</code></pre>
+<h3>v2.0.1 hotfix PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git add index.html css/styles.css js/app.js
+git commit -m "fix(ui): restore booking failure recovery behavior"
+git push -u origin hotfix/booking-failure
+# Open PR: hotfix/booking-failure -> develop
+# Request review from Member 2 and Member 4.
+# Open reviewed release PR from develop -> main only after Gate 3 approval.</code></pre>
+</section>
+<section><h2>10. COPY-PASTE RELEASE PACKAGES - MEMBER 1</h2>
 <h3>Replacement procedure</h3><ol><li>Create the branch for the release.</li><li>Replace <code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code> and <code>data/buses.json</code> completely.</li><li>Run the package commands after replacing each version.</li><li>Do not mix v1.0.0, v2.0.0 and v2.0.1 code in the same file.</li></ol>
 <h3>v1.0.0 - replace index.html completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;title&gt;RouteRide&lt;/title&gt;&lt;link rel="stylesheet" href="css/styles.css"&gt;&lt;/head&gt;&lt;body&gt;
 &lt;a class="skip-link" href="#main-content"&gt;Skip to main content&lt;/a&gt;

@@ -301,7 +301,57 @@ terraform apply destroy-v2.0.1.tfplan
 terraform output -json &gt; post-cleanup.txt
 </code></pre></div></div>
 </section>
-<section><h2>8. COPY-PASTE RELEASE PACKAGES - MEMBER 3</h2>
+<section><h2>8. Pull Request Process - Member 3</h2>
+<h3>v1.0.0 infrastructure PR</h3>
+<ol><li>Create <code>feature/infrastructure</code> from develop.</li><li>Add only the assigned Terraform and ignore files.</li><li>Run formatting and validation without applying infrastructure.</li><li>Open a PR into <code>develop</code>.</li><li>Request review from Members 4 and 5.</li></ol>
+<pre><code>git switch develop
+git pull origin develop
+git switch -c feature/infrastructure
+terraform fmt -check -recursive infra
+cd infra &amp;&amp; terraform init -backend=false &amp;&amp; terraform validate &amp;&amp; cd ..
+git add infra/main.tf infra/variables.tf infra/outputs.tf infra/user_data.sh infra/terraform.tfvars.example infra/.gitignore
+git commit -m "feat(infra): provision RouteRide v1.0.0 infrastructure"
+git push -u origin feature/infrastructure</code></pre>
+<h3>PR description template</h3><pre><code>## Summary
+- Added EC2, Nginx, security group and exactly three private S3 buckets.
+
+## Files Changed
+- infra/main.tf
+- infra/variables.tf
+- infra/outputs.tf
+- infra/user_data.sh
+- infra/terraform.tfvars.example
+- infra/.gitignore
+
+## Verification
+- terraform fmt -check -recursive infra
+- terraform validate
+- Terraform plan was reviewed
+- Apply status and approver are recorded separately
+
+## Security
+- No credentials, private keys or tfstate committed.
+- No public S3 access or extra project bucket.</code></pre>
+<h3>v2.0.0 incident environment PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c feature/infrastructure
+git add infra
+# Add only reviewed training tags or verified infrastructure changes.
+git commit -m "feat(infra): prepare approved v2.0.0 training environment"
+git push -u origin feature/infrastructure
+# Open PR to develop after Gate 1.
+# Request review from Members 4 and 5.</code></pre>
+<h3>v2.0.1 recovery PR</h3><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+git add infra
+# Add only reviewed recovery infrastructure changes, never live manual patches.
+git commit -m "fix(infra): verify RouteRide v2.0.1 recovery environment"
+git push -u origin hotfix/booking-failure
+# Open PR to develop after Gate 2.
+# Member 4 and Member 5 must approve infrastructure and evidence.</code></pre>
+</section>
+<section><h2>9. COPY-PASTE RELEASE PACKAGES - MEMBER 3</h2>
 <h3>v1.0.0 - replace main.tf completely</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform{required_providers{aws={source="hashicorp/aws",version="~&gt; 5.0"}}}
 provider "aws"{region=var.aws_region}
 locals{common_tags={Project=var.project_name,Environment=var.environment}}
