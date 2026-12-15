@@ -4,13 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RouteRide - Member 2 JavaScript and Booking Guide</title>
 <style>
-body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1c2735;background:#f5f7fa}header{background:#1f3b64;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dde5ed;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#1f3b64;border-bottom:2px solid #dfe8f3;padding-bottom:8px}.badge{background:#dbeafe;color:#1e3a5f;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #3977c3;padding:12px;background:#f7faff}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#edf3fb}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
+.guide-nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;padding:10px 8%;background:#fff;border-bottom:1px solid #dde5ed}.guide-nav a{color:#1f3b64;font-family:Arial,sans-serif;font-weight:bold;text-decoration:none}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1c2735;background:#f5f7fa}header{background:#1f3b64;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dde5ed;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#1f3b64;border-bottom:2px solid #dfe8f3;padding-bottom:8px}.status-note{border-left:5px solid #d97706}.badge{background:#dbeafe;color:#1e3a5f;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #3977c3;padding:12px;background:#f7faff}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#edf3fb}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
 .code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:44px}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:hover{background:#eef4ef}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 2: JavaScript and Booking Developer Guide</h1><p>Search, validation, seat state, fare, localStorage, cancellation and Playwright testing.</p></header>
+<nav class="guide-nav" aria-label="Member 2 guide navigation"><a href="#responsibility">Responsibilities</a><a href="#v1">v1.0.0</a><a href="#v2">v2.0.0</a><a href="#hotfix">v2.0.1</a><a href="#evidence">Evidence</a><a href="#demonstration">Demonstration</a></nav>
 <main>
+<section class="status-note warn"><h2>Repository status and evidence rules</h2><p><strong>Current status:</strong> This repository contains the official case study and these member guides. The booking module, package configuration, and Playwright tests are not present yet, so this guide defines the required implementation sequence.</p><p><strong>No code claim:</strong> Do not mark booking work complete until <code>js/booking.js</code>, <code>tests/smoke.spec.js</code>, <code>package.json</code>, and <code>playwright.config.js</code> exist and actual Playwright tests pass.</p><p><strong>Gate rule:</strong> Keep the fixed fee and duplicate-seat protection out of v1.0.0. Implement CR-001 only after Gate 1; investigate the actual defect before the v2.0.1 hotfix.</p><p><strong>Evidence rule:</strong> Record actual browser exceptions, test output, traces, and localStorage state. Never invent a root cause or a passing test.</p></section>
+<section id="version-workflow"><h2>Version-wise implementation workflow - Member 2</h2>
+<h3>v1.0.0 - Initial booking implementation</h3><ol><li>Synchronize: <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/seat-booking</code>, <code>git merge develop</code>.</li><li>Create only <code>js/booking.js</code>, <code>tests/smoke.spec.js</code>, <code>package.json</code>, and <code>playwright.config.js</code>; command: <code>mkdir -p js tests</code>; <code>touch js/booking.js tests/smoke.spec.js package.json playwright.config.js</code>.</li><li>Create <code>package.json</code> and <code>playwright.config.js</code>, then complete <code>js/booking.js</code>, then <code>tests/smoke.spec.js</code>. Use the complete code in the source appendix below. Preserve baseline fare as base fare times selected-seat count.</li><li>Validate: <code>npm ci</code>, <code>npm run validate:js</code>, <code>npm run validate:json</code>, <code>npx playwright install --with-deps chromium</code>, <code>npm test</code>. A pass requires executed browser tests and no unexpected page errors.</li><li>Commit: <code>git status</code>; <code>git add js/booking.js tests/smoke.spec.js package.json playwright.config.js</code>; <code>git commit -m "v1.0.0: complete booking and browser tests"</code>; <code>git push -u origin feature/seat-booking</code>.</li><li>Open PR <code>feature/seat-booking → develop</code>, include baseline report and localStorage evidence, wait for CI/reviewer approval, merge, then update <code>develop</code>.</li></ol>
+<h3>v2.0.0 - CR-001 booking enhancements</h3><ol><li>After Gate 1: synchronize, merge latest <code>develop</code>, and remain on <code>feature/seat-booking</code>.</li><li>Modify <code>js/booking.js</code> for filtering/sorting, remaining seats, fixed fee, itemized fare, and duplicate bus/date/seat protection. Modify <code>tests/smoke.spec.js</code> for CR-001 and FR-01–FR-10 regressions. Package/config files remain unchanged unless scripts need a reviewed update.</li><li>Validate complete baseline and CR-001 suites; record test report and browser storage data.</li><li>Commit owned files, push, open <code>feature/seat-booking → develop</code>, merge after Gate 2 approval criteria are met.</li></ol>
+<h3>v2.0.1 - evidence-based hotfix</h3><ol><li>Create <code>hotfix/booking-failure</code> only after Gate 2. Use actual console, Playwright trace, telemetry, and trace evidence.</li><li>Do not change code until the root cause is supported by evidence. Modify <code>js/booking.js</code> and <code>tests/smoke.spec.js</code> only for the corrected defect and regression coverage.</li><li>Validate baseline, CR-001, duplicate-seat, persistence, cancellation, and hotfix tests; verify no unexpected page errors.</li><li>Commit: <code>git add js/booking.js tests/smoke.spec.js</code>; <code>git commit -m "v2.0.1: fix booking runtime failure"</code>; <code>git push -u origin hotfix/booking-failure</code>.</li><li>Open <code>hotfix/booking-failure → develop</code>; after Gate 3, support the reviewed develop-to-main release PR and tag process.</li></ol></section>
 <section><h2>1. Project Folder and File Structure</h2>
 <pre><code>RouteRide/
 ├── index.html
@@ -35,7 +42,43 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1c2735;backgrou
 mkdir -p css data infra .github/workflows monitoring docs member-guides
 </code></pre>
 </section>
-<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>js/booking.js<br>tests/smoke.spec.js<br>package.json<br>playwright.config.js</div><div class="card"><strong>Branch</strong><br><code>feature/seat-booking</code></div><div class="card"><strong>Shared UI contract</strong><br>Member 1 owns IDs and visible elements</div></div><p>Implement browser-only business logic. Do not create a server, database or real payment flow.</p></section>
+<section id="responsibility"><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>js/booking.js<br>tests/smoke.spec.js<br>package.json<br>playwright.config.js</div><div class="card"><strong>Branch</strong><br><code>feature/seat-booking</code></div><div class="card"><strong>Shared UI contract</strong><br>Member 1 owns IDs and visible elements</div></div><p>Implement browser-only business logic. Do not create a server, database or real payment flow.</p></section>
+<section id="execution-workflow"><h2>2.1 Clear Execution Workflow - Member 2</h2>
+<h3>v1.0.0 - complete this sequence once</h3>
+<ol>
+<li><strong>Synchronize:</strong> <code>git switch develop &amp;&amp; git pull origin develop &amp;&amp; git switch -c feature/seat-booking</code>.</li>
+<li><strong>Create <code>package.json</code>:</strong> add serve, test, JavaScript validation, and bus JSON validation scripts plus the Playwright and http-server development dependencies.</li>
+<li><strong>Create <code>playwright.config.js</code>:</strong> set the test directory, base URL, Chromium trace behavior, timeout, and optional local web-server startup.</li>
+<li><strong>Create <code>js/booking.js</code>:</strong> implement the storage constants, safe JSON read/write functions, search, passenger validation, seat selection, baseline fare, unique reference, booking save/restore, history, cancellation, and cancelled-seat release.</li>
+<li><strong>Keep the baseline fare unchanged:</strong> v1.0.0 total equals base fare multiplied by selected seats, with no service fee.</li>
+<li><strong>Create <code>tests/smoke.spec.js</code>:</strong> test website load, six-service directory, search/no-results, passenger and date validation, successful booking, confirmation, persistence, cancellation, and the three responsive viewports.</li>
+<li><strong>Install and verify:</strong> <code>npm ci &amp;&amp; npm run validate:js &amp;&amp; npm run validate:json &amp;&amp; npx playwright install --with-deps chromium &amp;&amp; npm test</code>.</li>
+<li><strong>Correct every failure before committing:</strong> save Playwright report and console evidence; do not mark a test passed until executed.</li>
+<li><strong>Commit only owned files:</strong> <code>git add js/booking.js tests/smoke.spec.js package.json playwright.config.js</code>; <code>git diff --cached --stat</code>; <code>git commit -m "feat(booking): complete RouteRide v1.0.0 booking system"</code>.</li>
+<li><strong>Push:</strong> <code>git push -u origin feature/seat-booking</code>.</li>
+<li><strong>Open reviewed PR:</strong> create <code>feature/seat-booking → develop</code>, request review from Members 1 and 4, and merge only after baseline tests pass.</li>
+</ol>
+<h3>v2.0.0 - start only after Gate 1 approval</h3>
+<ol>
+<li>Create or synchronize <code>feature/seat-booking</code> from approved <code>develop</code>.</li>
+<li>Update <code>js/booking.js</code> with bus type/fare filtering, departure/lowest-fare sorting, dynamic remaining-seat calculation, a fixed fictional service fee, itemized fare, and duplicate bus/date/seat prevention.</li>
+<li>Use <code>(base fare × selected seats) + fixed fictional service fee</code>; keep browser-local seat state.</li>
+<li>Add CR-001 cases to <code>tests/smoke.spec.js</code> and preserve every baseline FR-01 to FR-10 test.</li>
+<li>Run baseline and CR-001 suites; archive the exact command output and browser report.</li>
+<li>Commit owned files and push <code>feat(booking): implement CR-001 and duplicate-seat protection</code>.</li>
+<li>Open a reviewed PR to <code>develop</code>; merge only after healthy CR-001 verification and Gate 2 incident evidence are approved.</li>
+</ol>
+<h3>v2.0.1 - start only after Gate 2 approval</h3>
+<ol>
+<li>Create <code>hotfix/booking-failure</code> from the approved incident state.</li>
+<li>Reproduce the valid booking failure in the isolated training environment and collect console, Playwright, telemetry, and trace evidence where available.</li>
+<li>Compare the failing v2.0.0 booking code with known-good baseline behavior; identify and document only the actual root cause.</li>
+<li>Correct <code>js/booking.js</code>, then add a named v2.0.1 regression test that captures the previously failing operation and unexpected browser exceptions.</li>
+<li>Run baseline, CR-001, duplicate-seat, persistence/cancellation, and hotfix tests.</li>
+<li>Commit owned files and push <code>fix(booking): resolve the booking confirmation failure</code>.</li>
+<li>Open a reviewed hotfix PR to <code>develop</code>, support the reviewed release PR to <code>main</code>, and create no tag until Gate 3 approval.</li>
+</ol>
+</section>
 <section><h2>2. Git Branch Creation - Member 2</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"
@@ -80,50 +123,9 @@ npm test</code></pre></div></div><h3>package.json scripts</h3><div class="code-b
   "validate:js": "node --check js/app.js && node --check js/booking.js",
   "validate:json": "node -e \"JSON.parse(require('fs').readFileSync('data/buses.json'))\""
 }</code></pre></div></div></section>
-<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>Core module structure</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE = {
-  bookings: 'routeride_bookings_v1',
-  seats: 'routeride_seat_state_v1',
-  version: 'routeride_release_version'
-};
-
-function readJson(key, fallback) {
-  try {
-    const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
-  } catch (error) {
-    localStorage.removeItem(key);
-    return fallback;
-  }
-}
-
-function saveJson(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}</code></pre></div></div>
-<h3>Search and validation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function searchBuses(buses, origin, destination, journeyDate) {
-  if (!origin || !destination || !journeyDate) return { error: 'Complete all search fields.' };
-  if (origin === destination) return { error: 'Origin and destination must be different.' };
-  const today = new Date().toISOString().slice(0, 10);
-  if (journeyDate &lt; today) return { error: 'Journey date must be today or in the future.' };
-  const matches = buses.filter(bus =&gt; bus.origin === origin &amp;&amp; bus.destination === destination);
-  return matches.length ? { matches } : { matches: [], error: 'No buses match this route.' };
-}</code></pre></div></div>
-<h3>Seat and fare functions</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function calculateFare(busFare, selectedSeats) {
-  if (!Array.isArray(selectedSeats) || selectedSeats.length === 0) return 0;
-  return busFare * selectedSeats.length;
-}
-
-function generateReference() {
-  const random = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
-  return `RR-${Date.now().toString(36).toUpperCase()}-${random.slice(-6)}`;
-}</code></pre></div></div>
-<h3>Passenger validation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function validatePassenger(passenger) {
-  if (!passenger.fullName?.trim()) return 'Full name is required.';
-  if (!Number.isInteger(Number(passenger.age)) || Number(passenger.age) &lt; 1 || Number(passenger.age) &gt; 120) return 'Enter a valid age.';
-  if (!passenger.gender) return 'Gender is required.';
-  if (!/^\d{10}$/.test(passenger.mobile)) return 'Mobile number must contain 10 digits.';
-  if (passenger.email &amp;&amp; !/^\S+@\S+\.\S+$/.test(passenger.email)) return 'Enter a valid email address.';
-  return '';
-}</code></pre></div></div>
+<section id="v1"><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2>
+<h3>Member 2 v1.0.0 implementation sequence</h3>
+<ol><li><strong>Synchronize the branch:</strong> <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/seat-booking</code>, <code>git merge develop</code>.</li><li><strong>Create/update owned files:</strong> <code>mkdir -p js tests</code>, then create <code>js/booking.js</code>, <code>tests/smoke.spec.js</code>, <code>package.json</code>, and <code>playwright.config.js</code>. Complete code is in the copy-paste appendix.</li><li><strong>Implement:</strong> add search and journey validation, passenger validation, seat selection, unavailable-seat rejection, baseline fare, unique references, safe localStorage, cancellation, and booking-history functions.</li><li><strong>Validate:</strong> <code>npm ci</code>, <code>npm run validate:js</code>, <code>npm run validate:json</code>, <code>npx playwright install --with-deps chromium</code>, <code>npm test</code>. A pass requires an executed Playwright run and no unexpected page errors.</li><li><strong>Add, commit, and push:</strong> <code>git status</code>, <code>git add js/booking.js tests/smoke.spec.js package.json playwright.config.js</code>, <code>git diff --cached --stat</code>, <code>git commit -m "v1.0.0: complete booking and browser tests"</code>, <code>git push -u origin feature/seat-booking</code>.</li><li><strong>Raise the PR:</strong> open <code>feature/seat-booking → develop</code>, attach the Playwright report/localStorage evidence, request Member 1/4 review, confirm CI, merge only after approval, then update <code>develop</code>.</li></ol>
 <h3>Baseline booking flow</h3><ol><li>Read bookings and seat state safely.</li><li>Validate route, date and passenger fields.</li><li>Reject any already unavailable seat.</li><li>Create the booking object and generated reference.</li><li>Save booking and booked-seat state.</li><li>Render confirmation and telemetry booking outcome.</li><li>Support cancellation and release each cancelled seat for the same browser.</li></ol>
 <h3>Playwright baseline test pattern</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const { test, expect } = require('@playwright/test');
 
@@ -144,38 +146,15 @@ test('successful baseline booking', async ({ page }) =&gt; {
   await expect(page.locator('#confirmation')).toContainText('RR-');
 });</code></pre></div></div>
 <p class="warn">Do not start CR-001 or the controlled defect until Gate 1 is approved. A baseline test must be executed, not assumed from source inspection.</p></section>
-<section><h2>Section B - v2.0.0 CR-001 <span class="badge">Blocked until Gate 1</span></h2>
-<h3>Gate 1 entry and branch setup</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
+<section id="v2"><h2>Section B - v2.0.0 CR-001 <span class="badge">Blocked until Gate 1</span></h2>
+<h3>After v1.0.0 is complete - Gate 1 entry</h3><ol><li>Confirm v1.0.0 is approved and the baseline booking tests pass on integrated <code>develop</code>.</li><li>Update <code>develop</code>, then synchronize <code>feature/seat-booking</code>: <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/seat-booking</code>, <code>git merge develop</code>.</li><li>Run <code>npm test</code> before CR-001 work to confirm the baseline is known-good.</li><li>Do not add the fixed service fee or duplicate-seat logic until every Gate 1 check is completed.</li></ol><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/seat-booking
 npm test
 </code></pre></div></div>
-<h3>Add CR-001 complete logic</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const CR001_SERVICE_FEE=40;
-function filterAndSortBuses(buses,filters){
-  let result=buses.filter(b=&gt;!filters.type||b.busType===filters.type)
-                  .filter(b=&gt;!filters.maxFare||b.fare&lt;=filters.maxFare);
-  if(filters.sort==='departure') result=[...result].sort((a,b)=&gt;a.departure.localeCompare(b.departure));
-  if(filters.sort==='fare') result=[...result].sort((a,b)=&gt;a.fare-b.fare);
-  return result;
-}
-function calculateCr001Fare(baseFare,seats){
-  if(!Array.isArray(seats)||seats.length===0)return 0;
-  return(baseFare*seats.length)+CR001_SERVICE_FEE;
-}
-function duplicateSeatKey(busId,journeyDate,seat){return`${busId}|${journeyDate}|${seat}`;}
-function findDuplicateSeat(bookings,busId,journeyDate,selectedSeats){
-  const used=new Set(bookings.filter(b=&gt;b.status==='CONFIRMED').flatMap(b=&gt;b.selectedSeats.map(seat=&gt;duplicateSeatKey(b.busId,b.journeyDate,seat))));
-  return selectedSeats.find(seat=&gt;used.has(duplicateSeatKey(busId,journeyDate,seat)))||null;
-}
-</code></pre></div></div>
 <h3>Add itemized confirmation</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>function renderFareItemization(baseFare,seats){
   document.querySelector('#fare-itemization').innerHTML=`&lt;p&gt;Base fare: ₹${baseFare} × ${seats.length} seat(s)&lt;/p&gt;&lt;p&gt;Fictional service fee: ₹${CR001_SERVICE_FEE}&lt;/p&gt;&lt;strong&gt;Total: ₹${calculateCr001Fare(baseFare,seats)}&lt;/strong&gt;`;
 }
-</code></pre></div></div>
-<h3>CR-001 tests to add</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>test('CR-001 bus type and fare filters',async({page})=&gt;{/* execute against UI */});
-test('CR-001 departure and lowest-fare sorting',async({page})=&gt;{/* execute against UI */});
-test('CR-001 duplicate seat prevention',async({page})=&gt;{/* book, reload, and book same key */});
-test('CR-001 itemized fare',async({page})=&gt;{/* verify base, service fee and total */});
 </code></pre></div></div>
 <h3>Controlled incident separation</h3><ol><li>Perform CR-001 implementation and review before creating any defect.</li><li>Create a separate incident branch/commit only in the approved training environment.</li><li>Pass basic syntax validation while introducing a valid-booking runtime failure.</li><li>Record browser exception, failed booking verification and pipeline run.</li><li>Never deploy the defect to normal main/production quality gates.</li><li>Run the bounded load test as a separate experiment.</li></ol>
 <h3>CR-001 commands and evidence</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>npm run validate:js
@@ -191,7 +170,7 @@ git push -u origin feature/seat-booking</code></pre></div></div>
 function calculateCr001Fare(busFare, selectedSeats) {
   return (busFare * selectedSeats.length) + CR001_SERVICE_FEE;
 }</code></pre></div></div><p>The controlled incident defect must be isolated, syntax-valid and deployed only to the approved training environment. Never add it to normal feature code or production quality gates.</p></section>
-<section><h2>Section C - v2.0.1 Hotfix and Recovery <span class="badge">Blocked until Gate 2</span></h2>
+<section id="hotfix"><h2>Section C - v2.0.1 Hotfix and Recovery <span class="badge">Blocked until Gate 2</span></h2>
 <h3>Gate 2 entry and evidence reproduction</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
@@ -448,7 +427,7 @@ git push -u origin hotfix/booking-failure
 <h3>PR merge checklist</h3><ul><li>Tests pass locally and in GitHub Actions.</li><li>No secrets or real passenger data are committed.</li><li>One other member has reviewed and approved.</li><li>Gate status is approved before a future release PR is opened.</li></ul>
 </section>
 <section><h2>10. COPY-PASTE RELEASE PACKAGES - MEMBER 2</h2>
-<h3>How to replace a version</h3><ol><li>Check out the required branch and verify the Gate status.</li><li>Replace every file listed for the version completely.</li><li>Do not keep old code from a lower or higher version in the file.</li><li>Run all commands in the version before committing.</li><li>Open a reviewed PR; do not deploy directly to <code>main</code>.</li></ol>
+<h3>Complete v1/v2/v2.1 file status</h3><ul><li><code>js/booking.js</code> - REPLACE for v1.0.0, v2.0.0, and v2.0.1 using the complete block for that version.</li><li><code>tests/smoke.spec.js</code> - REPLACE for v1.0.0, v2.0.0, and v2.0.1 using the complete block for that version.</li><li><code>package.json</code> - REPLACE at v1.0.0; UNCHANGED in v2.0.0 and v2.0.1 unless scripts change through a reviewed PR.</li><li><code>playwright.config.js</code> - REPLACE at v1.0.0; UNCHANGED in v2.0.0 and v2.0.1 unless configuration changes through a reviewed PR.</li></ul>
 <h3>v1.0.0 - replace js/booking.js</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>const STORAGE={bookings:'routeride_bookings_v1',seats:'routeride_seat_state_v1',version:'routeride_release_version'};
 let buses=[],selectedBus=null,selectedSeats=[],bookings=[],journeyDate='';
 function readSafe(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback;}catch(error){localStorage.removeItem(key);return fallback;}}
@@ -560,6 +539,9 @@ git push -u origin hotfix/booking-failure
 # Open reviewed PR; after approval package and deploy v2.0.1 through GitHub Actions
 </code></pre></div></div>
 </section>
+<section id="evidence"><h2>Evidence and final submission</h2><ul><li>Full Playwright report for baseline, CR-001, and v2.0.1 regression suites.</li><li>Browser console output and trace for the incident or explicitly record that no trace was collected.</li><li>Stored localStorage JSON showing confirmed and cancelled booking records.</li><li>Test command output, commit SHA, reviewed PR, and merge result.</li><li>Document duplicate-seat behavior as browser-local prevention, not shared inventory synchronization.</li></ul></section>
+<section id="code-explanation"><h2>CODE EXPLANATION – Member 2 file-wise technical guide</h2><h3>v1.0.0</h3><p><strong>booking.js</strong> owns storage, validation, search, booking, fare, cancellation, and recovery. <strong>smoke.spec.js</strong> executes browser acceptance tests. <strong>package.json</strong> defines scripts/dependencies. <strong>playwright.config.js</strong> defines test and local-server behavior.</p><h3>v2.0.0</h3><p>CR-001 adds filtering, sorting, dynamic duplicate prevention, and a fixed fictional fee. The booking object and storage keys remain compatible with baseline data.</p><h3>v2.0.1</h3><p>Only the evidenced runtime defect and regression coverage change. Preserve all CR-001 functions and browser-only storage behavior.</p></section>
+<section id="demonstration"><h2>Final demonstration</h2><ol><li>Demonstrate valid search and passenger validation.</li><li>Complete a v2.0.1 booking and show the confirmation reference and itemized fare.</li><li>Refresh the browser and show persistence.</li><li>Try the same bus/date/seat again and show duplicate-seat rejection.</li><li>Cancel a booking and demonstrate that the seat becomes available in this browser.</li><li>Explain the evidence-supported incident root cause and the exact regression tests that prove the correction.</li></ol></section>
 </main>
 <script>
 document.querySelectorAll(".copy-code").forEach(function(button){

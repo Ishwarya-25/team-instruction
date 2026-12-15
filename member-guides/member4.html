@@ -4,13 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RouteRide - Member 4 DevOps and CI/CD Guide</title>
 <style>
-body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#20252e;background:#f7f7f5}header{background:#2f3a46;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #e0e3e7;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#2f3a46;border-bottom:2px solid #dde2e7;padding-bottom:8px}.badge{background:#dde8f5;color:#1f3857;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #687b8f;padding:12px;background:#f8fafb}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#eef1f4}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
+.guide-nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;padding:10px 8%;background:#fff;border-bottom:1px solid #e0e3e7}.guide-nav a{color:#2f3a46;font-family:Arial,sans-serif;font-weight:bold;text-decoration:none}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#20252e;background:#f7f7f5}header{background:#2f3a46;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #e0e3e7;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#2f3a46;border-bottom:2px solid #dde2e7;padding-bottom:8px}.status-note{border-left:5px solid #d97706}.badge{background:#dde8f5;color:#1f3857;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #687b8f;padding:12px;background:#f8fafb}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#eef1f4}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
 .code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:44px}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:hover{background:#eef4ef}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 4: DevOps and CI/CD Guide</h1><p>Git collaboration, Pull Requests, GitHub Actions, release packaging, deployment evidence and recovery.</p></header>
+<nav class="guide-nav" aria-label="Member 4 guide navigation"><a href="#responsibility">Responsibilities</a><a href="#v1">v1.0.0</a><a href="#v2">v2.0.0</a><a href="#hotfix">v2.0.1</a><a href="#evidence">Evidence</a><a href="#demonstration">Demonstration</a></nav>
 <main>
+<section class="status-note warn"><h2>Repository status and evidence rules</h2><p><strong>Current status:</strong> The repository is on <code>main</code> with a clean worktree. README, FLOW, GitHub workflows, feature branches, PR protections, releases, and tags are not yet verified.</p><p><strong>No pipeline claim:</strong> A package transfer is not an application release. Browser verification, HTTP verification, and recovery evidence must remain separate pipeline outcomes.</p><p><strong>Gate rule:</strong> v1.0.0 precedes CR-001 and v2.0.0; v2.0.1 follows only after the incident and hotfix gate. Create tags only after approval.</p><p><strong>Evidence rule:</strong> Record actual run IDs, commit SHAs, artifact checksums, transfer results, and test reports. Do not place credentials or secrets in YAML, logs, or evidence files.</p></section>
+<section id="version-workflow"><h2>Version-wise implementation workflow - Member 4</h2>
+<h3>v1.0.0 - Initial CI/CD and release</h3><ol><li>Synchronize: <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/cicd-pipeline</code>, <code>git merge develop</code>.</li><li>Create only <code>.github/workflows/pr-check.yml</code>, <code>.github/workflows/deploy.yml</code>, <code>README.md</code>, and <code>FLOW.md</code>; command <code>mkdir -p .github/workflows</code>; then <code>touch</code> the four owned files.</li><li>Implement PR validation, release packaging/deployment, short project README, and central technical/traceability documentation. Keep artifact-transfer status separate from browser-verification status.</li><li>Validate workflow YAML, baseline tests, package creation, and approved environment variable names; never print secret values.</li><li>Commit <code>git add .github/workflows/pr-check.yml .github/workflows/deploy.yml README.md FLOW.md</code>; <code>git commit -m "v1.0.0: add CI/CD and release documentation"</code>; <code>git push -u origin feature/cicd-pipeline</code>.</li><li>Open <code>feature/cicd-pipeline → develop</code>, merge after CI/review, run integration tests, open <code>develop → main</code>, merge after Gate 1, deploy, verify, then tag <code>v1.0.0</code>.</li></ol>
+<h3>v2.0.0 - CR-001 incident release</h3><ol><li>After Gate 1, synchronize and merge <code>develop</code> into <code>feature/cicd-pipeline</code>.</li><li>Modify PR/deploy workflow and release fields to include CR-001 tests and isolated training deployment. Keep v2.0.0 artifact separate from recovery.</li><li>Run healthy CR-001 checks, then deploy the approved incident build and archive a failed browser verification separately from artifact/HTTP status.</li><li>Commit, push, open <code>feature/cicd-pipeline → develop</code>, merge after review, and coordinate the tagged v2.0.0 release only after incident evidence is recorded.</li></ol>
+<h3>v2.0.1 - hotfix and recovery release</h3><ol><li>Create or update <code>hotfix/booking-failure</code> after Gate 2; coordinate other members' PRs.</li><li>Ensure CI runs baseline, CR-001, and hotfix tests; deploy only through approved GitHub Actions access.</li><li>Copy verified package/manifests to recovery and sanitized reports to evidence. Separate success and failed application verification.</li><li>Commit workflow/documentation updates, push, open <code>hotfix/booking-failure → develop</code>, then reviewed <code>develop → main</code>, merge and tag <code>v2.0.1</code> after Gate 3.</li></ol></section>
 <section><h2>1. Project Folder and File Structure</h2>
 <pre><code>RouteRide/
 ├── index.html
@@ -35,7 +42,39 @@ body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#20252e;backgrou
 ls .github/workflows
 </code></pre>
 </section>
-<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>.github/workflows/pr-check.yml<br>.github/workflows/deploy.yml<br>README.md<br>FLOW.md</div><div class="card"><strong>Branch</strong><br><code>feature/cicd-pipeline</code> or assigned integration branch</div><div class="card"><strong>Coordination</strong><br>All five members</div></div><p>Do not weaken production quality gates. Record artifact transfer and browser verification as separate outcomes.</p></section>
+<section id="responsibility"><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>.github/workflows/pr-check.yml<br>.github/workflows/deploy.yml<br>README.md<br>FLOW.md</div><div class="card"><strong>Branch</strong><br><code>feature/cicd-pipeline</code> or assigned integration branch</div><div class="card"><strong>Coordination</strong><br>All five members</div></div><p>Do not weaken production quality gates. Record artifact transfer and browser verification as separate outcomes.</p></section>
+<section id="execution-workflow"><h2>2.1 Clear Execution Workflow - Member 4</h2>
+<h3>v1.0.0 - complete this sequence once</h3>
+<ol>
+<li><strong>Synchronize and create branch:</strong> <code>git switch develop &amp;&amp; git pull origin develop &amp;&amp; git switch -c feature/cicd-pipeline</code>.</li>
+<li><strong>Create <code>.github/workflows/pr-check.yml</code>:</strong> checkout, Node setup, npm install, HTML/JavaScript/JSON/Terraform checks, Playwright install/tests, reports, and candidate package.</li>
+<li><strong>Create <code>.github/workflows/deploy.yml</code>:</strong> validate source, run tests, package, record version/commit, upload to release S3, deploy by approved access, verify HTTP and browser smoke tests, copy verified package to recovery, and archive evidence.</li>
+<li><strong>Create <code>README.md</code>:</strong> document project introduction, local setup, test commands, architecture summary, and deployment overview. Link to FLOW.md rather than copying the handbook.</li>
+<li><strong>Create <code>FLOW.md</code>:</strong> document architecture, ownership, shared contracts, traceability, branch/PR flow, AWS resources, CI/CD, gates, tracker, and actual status. Never mark unverified work complete.</li>
+<li><strong>Validate locally:</strong> run npm validation and browser tests; inspect workflow YAML and repository secrets/variables without exposing values.</li>
+<li><strong>Commit only owned files:</strong> <code>git add .github/workflows/pr-check.yml .github/workflows/deploy.yml README.md FLOW.md</code>; review diff; commit <code>feat(devops): add RouteRide v1.0.0 CI/CD</code>; push.</li>
+<li><strong>Open reviewed PR:</strong> create <code>feature/cicd-pipeline → develop</code>, require CI and team review, then merge.</li>
+<li><strong>Release after Gate 1:</strong> open and review <code>develop → main</code>, merge, run deployment, record successful browser verification, and create <code>v1.0.0</code> only after approval.</li>
+</ol>
+<h3>v2.0.0 - start only after Gate 1 approval</h3>
+<ol>
+<li>Synchronize from approved <code>develop</code> and update <code>pr-check.yml</code> to run CR-001 tests before the CR-001 package is accepted.</li>
+<li>Package v2.0.0 separately and target only the approved isolated training environment.</li>
+<li>Deploy the healthy CR-001 build, record the artifact and browser verification, then perform the controlled defect exercise only if separately approved.</li>
+<li>Report artifact transfer, HTTP 200, booking failure, and browser test failure as separate outcomes.</li>
+<li>Archive sanitized incident evidence; do not copy the defective package into recovery as verified-good.</li>
+<li>Open reviewed PR/release records and create v2.0.0 only after the team records the incident exercise separately.</li>
+</ol>
+<h3>v2.0.1 - start only after Gate 2 approval</h3>
+<ol>
+<li>Create <code>hotfix/booking-failure</code> from the approved state and coordinate the Member 2 regression PR.</li>
+<li>Update/retain complete baseline, CR-001, and hotfix checks in CI; do not bypass a failing browser test.</li>
+<li>Package v2.0.1, deploy through GitHub Actions, and verify HTTP and browser workflows separately.</li>
+<li>Copy only the verified package and manifest to recovery S3 and sanitized evidence to evidence S3.</li>
+<li>Commit workflow/documentation changes, push, and open a reviewed hotfix PR to <code>develop</code>.</li>
+<li>After Gate 3, open/review <code>develop → main</code>, merge, and create annotated tag <code>v2.0.1</code>.</li>
+</ol>
+</section>
 <section><h2>2. Git Branch Creation - Member 4</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"
@@ -73,74 +112,16 @@ git push -u origin develop
 
 git switch develop
 git switch -c feature/cicd-pipeline</code></pre></div></div><h3>Required branches</h3><table><tr><th>Branch</th><th>Purpose</th></tr><tr><td><code>feature/bus-directory</code></td><td>Member 1</td></tr><tr><td><code>feature/seat-booking</code></td><td>Member 2</td></tr><tr><td><code>feature/infrastructure</code></td><td>Member 3</td></tr><tr><td><code>feature/observability</code></td><td>Member 5</td></tr><tr><td><code>develop</code></td><td>Integration</td></tr><tr><td><code>main</code></td><td>Stable releases</td></tr><tr><td><code>hotfix/booking-failure</code></td><td>v2.0.1 only</td></tr></table></section>
-<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>Pull Request validation workflow</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>name: PR Validation
-on:
-  pull_request:
-    branches: [develop]
-permissions:
-  contents: read
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20', cache: 'npm' }
-      - run: npm ci
-      - run: npm run validate:js
-      - run: npm run validate:json
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report
-          path: playwright-report/
-      - name: Package v1 candidate
-        run: zip -r routeride-v1.0.0.zip index.html css js data package.json playwright.config.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: routeride-v1.0.0
-          path: routeride-v1.0.0.zip</code></pre></div></div>
-<h3>Main deployment workflow skeleton</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>name: Deploy RouteRide
-on:
-  push:
-    branches: [main]
-    tags: ['v*']
-permissions:
-  contents: read
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm ci
-      - run: npm run validate:js
-      - run: npm run validate:json
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
-      - run: zip -r routeride-${GITHUB_REF_NAME}.zip index.html css js data
-      - name: Transfer package to approved EC2
-        shell: bash
-        run: |
-          echo "Transfer status must be recorded separately: ${{ secrets.DEPLOY_STATUS }}"
-          # Use the trainer-approved deployment access and host variables.
-      - name: Verify browser application
-        env:
-          ROUTERIDE_URL: ${{ vars.ROUTERIDE_URL }}
-        run: ROUTERIDE_URL="$ROUTERIDE_URL" npm test
-      - name: Store evidence and recovery metadata
-        if: always()
-        run: |
-          mkdir -p evidence
-          printf 'commit=%s\nversion=%s\nrun=%s\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" &gt; evidence/release.txt</code></pre></div></div>
+<section id="v1"><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2>
+<h3>Member 4 v1.0.0 implementation sequence</h3>
+<ol><li><strong>Synchronize the branch:</strong> <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/cicd-pipeline</code>, <code>git merge develop</code>.</li><li><strong>Create/update owned files:</strong> <code>mkdir -p .github/workflows</code>, then create <code>.github/workflows/pr-check.yml</code>, <code>.github/workflows/deploy.yml</code>, <code>README.md</code>, and <code>FLOW.md</code>.</li><li><strong>Implement:</strong> add PR validation, baseline browser tests, artifact packaging, approved S3 upload, EC2 deployment, HTTP/browser verification, recovery/evidence steps, and central documentation.</li><li><strong>Validate:</strong> run workflow syntax review, <code>npm ci</code>, JavaScript/JSON checks, and Playwright tests. Confirm transfer and application verification remain separate.</li><li><strong>Add, commit, and push:</strong> <code>git status</code>, <code>git add .github/workflows/pr-check.yml .github/workflows/deploy.yml README.md FLOW.md</code>, <code>git diff --cached --stat</code>, <code>git commit -m "v1.0.0: add CI/CD and release documentation"</code>, <code>git push -u origin feature/cicd-pipeline</code>.</li><li><strong>Raise the PR and release:</strong> open <code>feature/cicd-pipeline → develop</code>, request all-member review, merge after CI. After Gate 1, open <code>develop → main</code>, merge, deploy, verify, and tag <code>v1.0.0</code>.</li></ol>
 <p class="warn">Never place AWS credentials, private keys or SSH passwords in the YAML or repository. Use the organization's approved secret names and existing deployment access.</p>
 <h3>Release flow</h3><ol><li>Merge reviewed feature PRs into <code>develop</code>.</li><li>Run all FR-01 to FR-10 tests.</li><li>Open a reviewed PR from <code>develop</code> to <code>main</code>.</li><li>Merge only after checks pass.</li><li>Create an annotated tag and push it.</li></ol><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch main
 git pull origin main
 git tag -a v1.0.0 -m "RouteRide baseline release"
 git push origin v1.0.0</code></pre></div></div></section>
-<section><h2>Section B - v2.0.0 Incident Deployment <span class="badge">Blocked until Gate 1</span></h2>
-<h3>Gate 1 entry and CR-001 pipeline update</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
+<section id="v2"><h2>Section B - v2.0.0 Incident Deployment <span class="badge">Blocked until Gate 1</span></h2>
+<h3>After v1.0.0 is complete - Gate 1 entry</h3><ol><li>Confirm v1.0.0 is on <code>main</code>, deployed successfully, browser-verified, monitored, and approved by all five members.</li><li>Update <code>develop</code>, then synchronize <code>feature/cicd-pipeline</code>: <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/cicd-pipeline</code>, <code>git merge develop</code>.</li><li>Run baseline CI checks before extending <code>pr-check.yml</code> or <code>deploy.yml</code> for CR-001.</li><li>Do not deploy v2.0.0 to normal release quality gates before Gate 1 and the later isolated incident approval are satisfied.</li></ol><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/cicd-pipeline
 npm ci
@@ -178,7 +159,7 @@ Evidence S3 object:
 Recovery S3 status: intentionally not verified-good
 </code></pre></div></div>
 <p><strong>Gate 2 exit:</strong> CR-001 tests, baseline regressions, failed browser verification and separate load-test evidence are reviewed and approved.</p><h3>Deployment evidence fields</h3><table><tr><th>Field</th><th>Record</th></tr><tr><td>Commit SHA</td><td>Actual pipeline value</td></tr><tr><td>Artifact version</td><td>v2.0.0</td></tr><tr><td>Artifact transfer</td><td>Success or failure</td></tr><tr><td>Browser verification</td><td>Success or failure</td></tr><tr><td>HTTP probe</td><td>Actual result</td></tr><tr><td>Pipeline run</td><td>Run URL</td></tr></table></section>
-<section><h2>Section C - v2.0.1 Hotfix Deployment <span class="badge">Blocked until Gate 2</span></h2>
+<section id="hotfix"><h2>Section C - v2.0.1 Hotfix Deployment <span class="badge">Blocked until Gate 2</span></h2>
 <h3>Gate 2 entry and branch coordination</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c hotfix/booking-failure
@@ -423,6 +404,7 @@ Approver:
 <h3>v2.0.0 CR-001 and incident workflow - blocked until Gate 1</h3><ol><li>Update PR validation to include CR-001 tests.</li><li>Package v2.0.0 separately from v1.0.0.</li><li>Deploy only to the approved incident training EC2.</li><li>Record HTTP 200 separately from the failed valid booking.</li><li>Upload the defective artifact, but do not copy it to recovery as verified.</li><li>Archive sanitized browser failure and pipeline evidence in evidence S3.</li></ol>
 <h3>v2.0.1 recovery workflow - blocked until Gate 2</h3><ol><li>Create <code>hotfix/booking-failure</code> from approved develop/main state.</li><li>Run baseline, CR-001 and hotfix regression tests.</li><li>Package v2.0.1 only after review.</li><li>Deploy through GitHub Actions, never manual EC2 patching.</li><li>Copy verified package and manifest to recovery S3.</li><li>Archive reports and compare results.</li><li>Create and push annotated <code>v2.0.1</code> tag after team approval.</li></ol></section>
 <section><h2>8. Exact Release Code Plan - All Three Versions</h2>
+<h3>Complete v1/v2/v2.1 file status</h3><ul><li><code>pr-check.yml</code>, <code>deploy.yml</code>, <code>README.md</code>, <code>FLOW.md</code> - CREATE/REPLACE for v1.0.0 using the complete blocks below.</li><li>v2.0.0 - REPLACE workflows with the complete CR-001/incident blocks; update documentation only with actual CR-001 evidence.</li><li>v2.0.1 - REPLACE workflows with the complete hotfix/recovery blocks; <code>README.md</code> and <code>FLOW.md</code> are UNCHANGED unless evidence or release documentation requires a reviewed update. and update documentation with reviewed recovery evidence.</li></ul>
 <h3>v1.0.0 - create workflows and baseline documentation</h3><ol><li>Create <code>pr-check.yml</code> for syntax, JSON, Terraform and browser tests.</li><li>Create <code>deploy.yml</code> for package, release S3, EC2, HTTP and browser stages.</li><li>Keep transfer and browser verification as separate status fields.</li><li>Create baseline <code>README.md</code> and <code>FLOW.md</code>.</li></ol>
 <div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>name: RouteRide PR Validation
 on:
@@ -743,6 +725,9 @@ git tag -a v2.0.1 -m "RouteRide corrective hotfix"
 git push origin v2.0.1
 </code></pre></div></div>
 </section>
+<section id="evidence"><h2>Evidence and final submission</h2><ul><li>Required branches and branch-protection status, with any unavailable protection explicitly documented.</li><li>Reviewed feature, integration, release, and hotfix Pull Requests.</li><li>Three pipeline records covering baseline success, v2.0.0 failed browser verification, and v2.0.1 recovery success.</li><li>Artifact checksum or version metadata, commit SHA, run URL, deployment time, and approver.</li><li>Release, recovery, and evidence bucket objects and their verification status.</li></ul></section>
+<section id="code-explanation"><h2>CODE EXPLANATION – Member 4 file-wise technical guide</h2><p><strong>pr-check.yml</strong> validates source before develop integration. <strong>deploy.yml</strong> packages, uploads, deploys, verifies, and archives each release. <strong>README.md</strong> is short onboarding documentation. <strong>FLOW.md</strong> is the central contracts, traceability, tracker, release, incident, and recovery record.</p><p>v2.0.0 adds CR-001 checks and isolated incident evidence. v2.0.1 restores normal quality gates and verified recovery packaging before its release tag.</p></section>
+<section id="demonstration"><h2>Final demonstration</h2><ol><li>Show branch history and a meaningful reviewed Pull Request.</li><li>Run the PR validation workflow and explain each check.</li><li>Show the v1.0.0 package, commit, and successful browser verification.</li><li>Show v2.0.0 artifact transfer separately from the failed booking verification.</li><li>Show the hotfix review, v2.0.1 deployment, and recovery package.</li><li>Explain rollback/recovery and the exact evidence archived for each release.</li></ol></section>
 </main>
 <script>
 document.querySelectorAll(".copy-code").forEach(function(button){

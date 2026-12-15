@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteRide - Team Implementation Handbook</title>
+<style>
+:root{--green:#17362a;--green2:#315b45;--gold:#e0b34f;--paper:#f4f7f3;--ink:#17212b;--line:#dbe4dc}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--paper)}
+header{background:var(--green);color:#fff;padding:36px 8%}header p{margin:5px 0}.guide-nav{position:sticky;top:0;z-index:20;display:flex;gap:12px;flex-wrap:wrap;padding:11px 8%;background:#fff;border-bottom:1px solid var(--line)}.guide-nav a{color:var(--green);font-family:Arial,sans-serif;font-weight:bold;text-decoration:none}
+main{max-width:1100px;margin:auto;padding:24px}section{background:#fff;border:1px solid var(--line);border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:var(--green);border-bottom:2px solid #dde7df;padding-bottom:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid var(--green2);background:#f7faf7;padding:14px}.gate{border-left:5px solid #d97706;background:#fff7ed;padding:14px}.ok{border-left:5px solid #3f8060;background:#edf7f1;padding:14px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5ded6;padding:8px;text-align:left;vertical-align:top}th{background:#edf3ef}.member-links a{display:inline-block;margin:4px 8px 4px 0;color:var(--green);font-family:Arial,sans-serif;font-weight:bold}.code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:46px}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
+ol{padding-left:24px}li{margin:7px 0}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}.guide-nav{padding-left:16px;padding-right:16px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><p>Five-Member Engineering Project</p><h1>RouteRide Team Implementation Flow</h1><p>One coordinated handbook for v1.0.0, CR-001 v2.0.0, and hotfix/recovery v2.0.1.</p></header>
+<nav class="guide-nav" aria-label="Team handbook navigation"><a href="#overview">Overview</a><a href="#members">Members</a><a href="#setup">Repository setup</a><a href="#v1">v1.0.0</a><a href="#v2">v2.0.0</a><a href="#hotfix">v2.0.1</a><a href="#release">Release flow</a><a href="#evidence">Evidence</a></nav>
+<main>
+<section id="overview"><h2>1. Project overview</h2><p>RouteRide is a frontend-only bus reservation demonstration using HTML, CSS, vanilla JavaScript, static JSON, browser <code>localStorage</code>, Playwright, Terraform, AWS EC2, exactly three private S3 buckets, Nginx, local Grafana, and approved observability collectors.</p><p>Bookings are local to one browser and are not real tickets or shared inventory. There is no application backend, database, payment API, or external reservation API.</p><div class="grid"><div class="card"><strong>Required releases</strong><br>v1.0.0 baseline<br>v2.0.0 CR-001<br>v2.0.1 hotfix/recovery</div><div class="card"><strong>Release gates</strong><br>Gate 1 approves v1.0.0<br>Gate 2 approves v2.0.0 and incident evidence<br>Gate 3 approves recovery</div><div class="card"><strong>Integration flow</strong><br>Feature branches → develop → main → approved deployment → evidence</div></div></section>
+
+<section id="members"><h2>2. Member responsibilities and guides</h2><table><tr><th>Member</th><th>Branch</th><th>Owned files</th><th>Main responsibility</th></tr><tr><td>Member 1</td><td><code>feature/bus-directory</code></td><td><code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code>, <code>data/buses.json</code></td><td>UI, search, directory, seat map, passenger form, confirmation, responsive design</td></tr><tr><td>Member 2</td><td><code>feature/seat-booking</code></td><td><code>js/booking.js</code>, <code>tests/smoke.spec.js</code>, <code>package.json</code>, <code>playwright.config.js</code></td><td>Booking logic, validation, localStorage, cancellation, Playwright QA</td></tr><tr><td>Member 3</td><td><code>feature/infrastructure</code></td><td><code>infra/*.tf</code>, <code>infra/user_data.sh</code>, <code>infra/.gitignore</code></td><td>AWS sandbox, Terraform, EC2, Nginx, exactly three private S3 buckets</td></tr><tr><td>Member 4</td><td><code>feature/cicd-pipeline</code></td><td><code>.github/workflows/*.yml</code>, <code>README.md</code>, <code>FLOW.md</code></td><td>Git collaboration, CI/CD, packaging, deployment, recovery, release records</td></tr><tr><td>Member 5</td><td><code>feature/observability</code></td><td><code>monitoring/*</code>, <code>js/telemetry.js</code>, <code>docs/INCIDENT_REPORT_TEMPLATE.md</code></td><td>Prometheus, collectors, logs, traces, Grafana, alerts, k6, incident evidence</td></tr></table><p class="member-links"><strong>Open individual guides:</strong> <a href="member-guides/member1.html">Member 1</a> <a href="member-guides/member2.html">Member 2</a> <a href="member-guides/member3.html">Member 3</a> <a href="member-guides/member4.html">Member 4</a> <a href="member-guides/member5.html">Member 5</a></p></section>
+
+<section id="setup"><h2>3. One-time repository setup</h2><ol><li>Inspect the existing repository and preserve the <code>main</code> branch and history.</li><li>Clone the approved team repository, not a duplicate repository.</li><li>Create <code>develop</code> from the agreed main baseline and publish it.</li><li>Verify all five members have repository access and the agreed reviewer process.</li><li>Create the existing feature branches; do not duplicate a branch already in use.</li></ol><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git --version
+git status
+git branch -a
+git remote -v
+
+git clone &lt;REPOSITORY_URL&gt;
+cd RouteRide
+git switch main
+git pull origin main
+git switch -c develop
+git push -u origin develop</code></pre></div><p>Protect <code>main</code> and <code>develop</code> where repository permissions allow. Never commit secrets, Terraform state, private keys, or real variable files.</p></section>
+
+<section id="common"><h2>4. Common workflow for every member and version</h2><ol><li>Pull the latest <code>develop</code>, switch to the member feature branch, and merge <code>develop</code> into it.</li><li>Create or modify only owned files for the current version.</li><li>Copy the complete file from the individual guide instead of inserting a partial patch.</li><li>Run syntax, JSON, browser, Terraform, workflow, monitoring, or evidence checks applicable to the member.</li><li>Run <code>git status</code>, add specific owned files, review the staged diff, commit with a versioned message, and push.</li><li>Open a Pull Request to <code>develop</code>, add a clear description/evidence, request the designated reviewer, and merge only after checks pass.</li><li>After merge, update <code>develop</code> locally before starting the next version.</li></ol><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch &lt;FEATURE_BRANCH&gt;
+git merge develop
+git status
+
+# Implement and validate the version files.
+git status
+git diff
+git add &lt;SPECIFIC_OWNED_FILES&gt;
+git diff --cached --stat
+git commit -m "vX.Y.Z: describe the implementation"
+git push -u origin &lt;FEATURE_BRANCH&gt;</code></pre></div></section>
+
+<section id="v1"><h2>5. v1.0.0 - Initial RouteRide implementation</h2><p class="gate"><strong>Gate 1 entry:</strong> This is the starting release. Complete and integrate all five member implementations before opening the reviewed <code>develop → main</code> release PR.</p>
+<h3>Member 1 - UI / bus directory</h3><ol><li>Synchronize <code>feature/bus-directory</code> with <code>develop</code>.</li><li>Create <code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code>, and <code>data/buses.json</code>.</li><li>Implement navigation, search, six bus services, seat map, passenger form, confirmation, My Bookings, and responsive/accessibility states.</li><li>Validate and test at 375×667, 768×1024, and 1440×900.</li><li>Commit owned files and open <code>feature/bus-directory → develop</code>; reviewer: Member 2 and Member 4.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/bus-directory
+git merge develop
+mkdir -p css js data
+# Create index.html, css/styles.css, js/app.js, data/buses.json
+node --check js/app.js
+node -e "JSON.parse(require('fs').readFileSync('data/buses.json','utf8'))"
+npm test
+git status
+git add index.html css/styles.css js/app.js data/buses.json
+git commit -m "v1.0.0: complete RouteRide UI"
+git push -u origin feature/bus-directory</code></pre></div>
+
+<h3>Member 2 - booking / QA</h3><ol><li>Synchronize <code>feature/seat-booking</code> with <code>develop</code>.</li><li>Create <code>js/booking.js</code>, <code>tests/smoke.spec.js</code>, <code>package.json</code>, and <code>playwright.config.js</code>.</li><li>Implement search, validation, seats, baseline fare, unique booking references, localStorage, cancellation, and corrupt-storage handling.</li><li>Run JavaScript/JSON validation and Playwright browser tests; record the executed report.</li><li>Commit owned files and open <code>feature/seat-booking → develop</code>; reviewer: Member 1 and Member 4.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/seat-booking
+git merge develop
+mkdir -p js tests
+# Create js/booking.js, tests/smoke.spec.js, package.json, playwright.config.js
+npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install --with-deps chromium
+npm test
+git status
+git add js/booking.js tests/smoke.spec.js package.json playwright.config.js
+git commit -m "v1.0.0: complete booking and browser tests"
+git push -u origin feature/seat-booking</code></pre></div>
+
+<h3>Member 3 - AWS / Terraform</h3><ol><li>Synchronize <code>feature/infrastructure</code> with <code>develop</code>.</li><li>Create the six owned Terraform and Nginx files under <code>infra/</code>.</li><li>Define EC2, Nginx, security access, and exactly three private S3 buckets.</li><li>Run format, init, validation, and plan. Do not apply or destroy without explicit approval.</li><li>After approved apply, verify resources and open <code>feature/infrastructure → develop</code>; reviewer: Member 4 and Member 5.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/infrastructure
+git merge develop
+mkdir -p infra
+# Create infra/main.tf, infra/variables.tf, infra/outputs.tf
+# Create infra/user_data.sh, infra/terraform.tfvars.example, infra/.gitignore
+terraform fmt -recursive infra
+cd infra
+terraform init
+terraform validate
+terraform plan
+# STOP: obtain explicit apply approval before terraform apply
+cd ..
+git status
+git add infra/
+git commit -m "v1.0.0: add RouteRide AWS infrastructure"
+git push -u origin feature/infrastructure</code></pre></div>
+
+<h3>Member 4 - GitHub / CI-CD</h3><ol><li>Synchronize <code>feature/cicd-pipeline</code> with <code>develop</code>.</li><li>Create <code>pr-check.yml</code>, <code>deploy.yml</code>, <code>README.md</code>, and <code>FLOW.md</code>.</li><li>Run validation, package, S3/recovery/evidence, EC2 deployment, and browser verification stages; keep transfer and application verification separate.</li><li>Commit and open <code>feature/cicd-pipeline → develop</code>; reviewers: all five members.</li><li>After all v1.0.0 PRs merge, coordinate integration tests, release PR to <code>main</code>, deployment verification, and the <code>v1.0.0</code> tag.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/cicd-pipeline
+git merge develop
+mkdir -p .github/workflows
+# Create the four owned documentation/workflow files
+npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install --with-deps chromium
+npm test
+git status
+git add .github/workflows/pr-check.yml .github/workflows/deploy.yml README.md FLOW.md
+git commit -m "v1.0.0: add CI/CD and release documentation"
+git push -u origin feature/cicd-pipeline</code></pre></div>
+
+<h3>Member 5 - SRE / observability</h3><ol><li>Synchronize <code>feature/observability</code> with <code>develop</code>.</li><li>Create Prometheus, alerts, Alloy, Grafana dashboard, k6, telemetry, and incident-template files.</li><li>Collect only actual baseline metrics, availability, browser outcomes, logs, traces, and alert evidence.</li><li>Commit and open <code>feature/observability → develop</code>; reviewers: Member 3 and Member 4.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/observability
+git merge develop
+mkdir -p monitoring docs
+# Create the seven owned observability files
+prometheus --config.file=monitoring/prometheus.yml
+k6 run -e ROUTERIDE_URL=http://EC2_PUBLIC_IP monitoring/k6-loadtest.js
+git status
+git add monitoring/ js/telemetry.js docs/INCIDENT_REPORT_TEMPLATE.md
+git commit -m "v1.0.0: add RouteRide observability baseline"
+git push -u origin feature/observability</code></pre></div>
+
+<h3>v1.0.0 integration and release verification</h3><ol><li>Merge reviewed feature PRs into <code>develop</code>.</li><li>Run baseline browser tests and validate all owned files.</li><li>Open the reviewed <code>develop → main</code> PR.</li><li>Deploy through the approved workflow and verify HTTP plus browser behavior separately.</li><li>Capture baseline monitoring and release evidence.</li><li>After all five approvals, merge and tag <code>v1.0.0</code>.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch main
+git pull origin main
+git tag -a v1.0.0 -m "RouteRide baseline release"
+git push origin v1.0.0</code></pre></div>
+</section>
+
+<section id="v2"><h2>6. v2.0.0 - CR-001 enhancements and incident environment</h2><div class="gate"><strong>Gate 1 and Gate 2 prerequisite:</strong> Do not begin CR-001 until v1.0.0 is approved and the incident is planned only for the approved isolated training environment. Synchronize every feature branch with the integrated v1.0.0 <code>develop</code> baseline.</div>
+<h3>Member 1 - CR-001 UI</h3><p>Create no new owned file unless the review identifies a needed one. Replace <code>index.html</code> and update <code>js/app.js</code>/<code>css/styles.css</code> for filters, sorting, remaining seats, seat-map updates, and itemized fare display. Keep <code>data/buses.json</code> unchanged unless the reviewed contract requires a change.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/bus-directory
+git merge develop
+npm test
+npx playwright test --grep "CR-001"
+git status
+git add index.html css/styles.css js/app.js
+git commit -m "v2.0.0: implement CR-001 UI"
+git push -u origin feature/bus-directory</code></pre></div>
+
+<h3>Member 2 - CR-001 booking logic and tests</h3><p>Replace <code>js/booking.js</code> and <code>tests/smoke.spec.js</code>. Add bus/fare filters, sorting, dynamic availability, fixed fictional fee, itemized fare, and duplicate bus/date/seat protection. Keep the browser-local data contract.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/seat-booking
+git merge develop
+npm test
+npx playwright test --grep "CR-001"
+git status
+git add js/booking.js tests/smoke.spec.js
+git commit -m "v2.0.0: implement CR-001 booking logic"
+git push -u origin feature/seat-booking</code></pre></div>
+
+<h3>Member 3 - CR-001 infrastructure readiness</h3><p>Infrastructure files normally remain unchanged. Verify the isolated EC2/Nginx target and exactly three private S3 buckets. Make infrastructure changes only through a separate reviewed PR.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/infrastructure
+git merge develop
+terraform fmt -check -recursive infra
+cd infra
+terraform validate
+terraform plan
+cd ..
+# No apply unless the training environment change is explicitly approved
+git status</code></pre></div>
+
+<h3>Member 4 - CR-001 incident pipeline</h3><p>Update PR/deploy workflows only where required. Package v2.0.0 separately and deploy the healthy CR-001 build to the isolated training environment. Run the controlled defect exercise separately and report failed browser verification independently from file/HTTP status.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/cicd-pipeline
+git merge develop
+npm test
+npx playwright test --grep "CR-001"
+git status
+git add .github/workflows/pr-check.yml .github/workflows/deploy.yml README.md FLOW.md
+git commit -m "v2.0.0: add CR-001 validation and training deployment"
+git push -u origin feature/cicd-pipeline</code></pre></div>
+
+<h3>Member 5 - CR-001 incident monitoring</h3><p>Update dashboard and incident evidence configuration. Capture healthy CR-001 data, browser exception, failed booking event/trace where collected, and separate bounded k6 measurements.</p><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch feature/observability
+git merge develop
+k6 run -e ROUTERIDE_URL=http://TRAINING_EC2_IP monitoring/k6-loadtest.js
+git status
+git add monitoring/ js/telemetry.js docs/INCIDENT_REPORT_TEMPLATE.md
+git commit -m "v2.0.0: add CR-001 incident monitoring evidence"
+git push -u origin feature/observability</code></pre></div>
+
+<h3>v2.0.0 integration and incident verification</h3><ol><li>Merge all approved feature PRs into <code>develop</code>.</li><li>Run baseline and CR-001 Playwright suites.</li><li>Open <code>develop → main</code> only for the approved training release procedure.</li><li>Verify the healthy build, then perform the controlled defect only in the isolated environment.</li><li>Record HTTP 200 separately from booking/browser failure.</li><li>Archive actual incident evidence and obtain Gate 2 approval before v2.0.1.</li></ol>
+</section>
+
+<section id="hotfix"><h2>7. v2.0.1 - Hotfix and recovery</h2><div class="gate"><strong>Gate 2 prerequisite:</strong> Begin only after the incident evidence is reviewed and Gate 2 is approved. The defect and root cause must come from the actual v2.0.0 implementation and captured failure.</div>
+<h3>Member 2 - responsible hotfix owner</h3><ol><li>Create the hotfix branch from approved <code>develop</code>.</li><li>Investigate browser exception, Playwright trace, booking function, telemetry, and deployed commit evidence.</li><li>Document only the actual root cause; do not guess it.</li><li>Replace <code>js/booking.js</code> and update <code>tests/smoke.spec.js</code> with the corrective code and regression test.</li><li>Run baseline, CR-001, duplicate-seat, persistence/cancellation, and hotfix tests.</li><li>Commit and open <code>hotfix/booking-failure → develop</code>; review by Members 1, 4, and 5.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch develop
+git pull origin develop
+git switch -c hotfix/booking-failure
+npm ci
+npm run validate:js
+npm run validate:json
+npm test
+npx playwright test --grep "CR-001|hotfix"
+git status
+git add js/booking.js tests/smoke.spec.js
+git commit -m "v2.0.1: fix booking failure and add regression coverage"
+git push -u origin hotfix/booking-failure</code></pre></div>
+
+<h3>Member 1 - hotfix UI verification</h3><p>Change UI files only if evidence identifies a UI integration defect. Otherwise remain responsible for complete UI regression verification and screenshots.</p>
+<h3>Member 3 - recovery infrastructure verification</h3><p>Do not manually patch live EC2. Verify Nginx, EC2 health, recovery package availability, exactly three private buckets, and post-recovery HTTP status.</p>
+<h3>Member 4 - hotfix CI/CD and recovery release</h3><p>Run baseline, CR-001, and hotfix checks. Deploy v2.0.1 through approved GitHub Actions access, verify HTTP/browser outcomes separately, copy only the verified package to recovery S3, and archive sanitized evidence.</p>
+<h3>Member 5 - recovery monitoring</h3><p>Verify booking success, absence of unexpected corrected-workflow exceptions, firing alerts resolve, and repeat the approved baseline workload. Complete the incident report with actual baseline/incident/recovery observations.</p>
+
+<h3>v2.0.1 integration and release verification</h3><ol><li>Merge the reviewed hotfix PR into <code>develop</code>.</li><li>Run the complete baseline, CR-001, and hotfix suites.</li><li>Open <code>develop → main</code>, obtain final review and Gate 3 approval.</li><li>Deploy v2.0.1 through GitHub Actions and verify browser recovery.</li><li>Copy the verified package and manifest to recovery S3 and archive evidence.</li><li>Merge and tag <code>v2.0.1</code>, then repeat only the approved workload and stop stress traffic.</li></ol>
+<div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>git switch main
+git pull origin main
+git tag -a v2.0.1 -m "RouteRide booking hotfix and recovery"
+git push origin v2.0.1</code></pre></div>
+</section>
+
+<section id="release"><h2>8. Mandatory release sequence</h2><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button">Copy code</button><pre><code>Member feature branches
+        ↓
+Reviewed pull requests into develop
+        ↓
+Required CI and integration checks
+        ↓
+Merge all completed member work
+        ↓
+Integration testing on develop
+        ↓
+Reviewed pull request from develop to main
+        ↓
+Final approval and CI checks
+        ↓
+Merge into main
+        ↓
+Create release tag
+        ↓
+Verify deployment and archive evidence</code></pre></div><table><tr><th>Release</th><th>Tag</th><th>When allowed</th></tr><tr><td>Baseline</td><td><code>v1.0.0</code></td><td>After Gate 1 approval</td></tr><tr><td>CR-001/incident</td><td><code>v2.0.0</code></td><td>After Gate 2 approval and incident evidence review</td></tr><tr><td>Hotfix/recovery</td><td><code>v2.0.1</code></td><td>After Gate 3 approval</td></tr></table></section>
+
+<section id="evidence"><h2>9. Evidence and final checklist</h2><ul><li>Each member's branch, commit, reviewed PR, merge, and integration status.</li><li>Baseline, CR-001, and hotfix Playwright reports.</li><li>Terraform plan and approved apply evidence.</li><li>EC2/Nginx evidence and exactly three private S3 bucket names and contents.</li><li>GitHub Actions transfer and browser verification records kept separate.</li><li>Grafana dashboard export, actual metrics, logs, traces, and alert firing/resolved evidence.</li><li>Actual incident browser exception, booking failure, root-cause investigation, load-test output, and recovery comparison.</li><li>Release tags and cleanup evidence after final approval.</li></ul><div class="ok"><strong>Completion gate:</strong> No release is complete until implementation, tests, review, deployment/monitoring verification, and actual evidence have been approved for every participating member.</div></section>
+</main>
+<script>
+document.querySelectorAll(".copy-code").forEach(function(button){button.addEventListener("click",async function(){var code=button.parentElement.querySelector("pre code");if(!code)return;try{await navigator.clipboard.writeText(code.innerText);button.textContent="Copied";setTimeout(function(){button.textContent="Copy code"},1600)}catch(error){var range=document.createRange();range.selectNodeContents(code);var selection=getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent="Selected"}})});
+</script>
+</body>
+</html>

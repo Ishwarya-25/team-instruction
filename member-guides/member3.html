@@ -4,13 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RouteRide - Member 3 AWS and Terraform Guide</title>
 <style>
-body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#202631;background:#f4f6f8}header{background:#5a3719;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dde3e8;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#5a3719;border-bottom:2px solid #eadfd3;padding-bottom:8px}.badge{background:#f4dfca;color:#5a3719;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #a06a36;padding:12px;background:#fdfaf7}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#f5eee7}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
+.guide-nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;padding:10px 8%;background:#fff;border-bottom:1px solid #dde3e8}.guide-nav a{color:#5a3719;font-family:Arial,sans-serif;font-weight:bold;text-decoration:none}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#202631;background:#f4f6f8}header{background:#5a3719;color:#fff;padding:32px 8%}main{max-width:1050px;margin:auto;padding:24px}section{background:#fff;border:1px solid #dde3e8;border-radius:8px;margin:18px 0;padding:22px}h1,h2,h3{font-family:Arial,sans-serif}h2{color:#5a3719;border-bottom:2px solid #eadfd3;padding-bottom:8px}.status-note{border-left:5px solid #d97706}.badge{background:#f4dfca;color:#5a3719;padding:4px 8px;border-radius:4px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{border-left:4px solid #a06a36;padding:12px;background:#fdfaf7}pre{background:#17202e;color:#edf3f8;padding:14px;overflow:auto;border-radius:6px}code{font-family:"Courier New",monospace}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dde5;padding:8px;text-align:left}th{background:#f5eee7}.warn{border-left:5px solid #d97706;background:#fff7ed;padding:12px}.check{line-height:1.8}@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}}
 .code-block{position:relative;margin:14px 0}.code-block>pre{padding-top:44px}.copy-code{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #aab7b1;border-radius:4px;padding:7px 10px;background:#fff;color:#17352a;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer}.copy-code:hover{background:#eef4ef}.copy-code:focus-visible{outline:3px solid #2583b6;outline-offset:2px}.code-label{display:inline-block;padding:4px 8px;border-radius:4px;background:#e8eee9;color:#17352a;font-family:Arial,sans-serif;font-size:13px;font-weight:bold}
 </style>
 </head>
 <body>
 <header><p>Five-Member Engineering Project</p><h1>Member 3: AWS and Infrastructure Guide</h1><p>Terraform, EC2, Nginx, approved networking and exactly three private S3 buckets.</p></header>
+<nav class="guide-nav" aria-label="Member 3 guide navigation"><a href="#responsibility">Responsibilities</a><a href="#v1">v1.0.0</a><a href="#v2">v2.0.0</a><a href="#hotfix">v2.0.1</a><a href="#evidence">Evidence</a><a href="#demonstration">Demonstration</a></nav>
 <main>
+<section class="status-note warn"><h2>Repository status and evidence rules</h2><p><strong>Current status:</strong> This repository contains the official case study and these member guides. Terraform files and AWS resources are not yet created or verified.</p><p><strong>No infrastructure claim:</strong> Do not mark EC2 or S3 work complete without an approved plan, actual apply result, resource verification, and an inventory containing exactly three private project buckets.</p><p><strong>Authorization rule:</strong> Apply and destroy require explicit approval. Never create IAM resources, GitHub OIDC configuration, public collector ports, credentials, or private keys in the repository.</p><p><strong>Evidence rule:</strong> Record actual AWS outputs, Nginx status, HTTP status, and bucket public-access settings. Report AccessDenied or missing access instead of inventing permissions.</p></section>
+<section id="version-workflow"><h2>Version-wise implementation workflow - Member 3</h2>
+<h3>v1.0.0 - Initial AWS infrastructure</h3><ol><li>Synchronize: <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/infrastructure</code>, <code>git merge develop</code>.</li><li>Create only <code>infra/main.tf</code>, <code>infra/variables.tf</code>, <code>infra/outputs.tf</code>, <code>infra/user_data.sh</code>, <code>infra/terraform.tfvars.example</code>, and <code>infra/.gitignore</code>; command <code>mkdir -p infra</code>; then <code>touch</code> each assigned file.</li><li>Complete variables, EC2/Nginx, exactly three private S3 buckets, public-access blocks, versioning where permitted, outputs, safe example values, and ignored sensitive state.</li><li>Validate <code>terraform fmt -recursive</code>, <code>terraform init</code>, <code>terraform validate</code>, and reviewed <code>terraform plan</code>. <code>terraform apply</code> requires explicit approval.</li><li>After approved apply, verify EC2, Nginx, HTTP, exact bucket count, private access, outputs, and infrastructure inventory.</li><li>Commit <code>git add infra/</code>; <code>git commit -m "v1.0.0: provision RouteRide EC2 and private S3 infrastructure"</code>; <code>git push -u origin feature/infrastructure</code>; open PR <code>feature/infrastructure → develop</code>.</li></ol>
+<h3>v2.0.0 - CR-001 infrastructure readiness</h3><ol><li>After Gate 1, synchronize and merge <code>develop</code> into <code>feature/infrastructure</code>.</li><li>No new project bucket or extra resource is normally required. Modify infrastructure only for an approved training environment, capacity, or reviewed configuration correction.</li><li>Verify approved isolated EC2, Nginx, release/recovery/evidence buckets, public access, and bounded k6 capacity.</li><li>Commit only reviewed infrastructure changes, push, and open <code>feature/infrastructure → develop</code>. Review/merge then update local <code>develop</code>.</li></ol>
+<h3>v2.0.1 - recovery infrastructure verification</h3><ol><li>After Gate 2, synchronize the infrastructure branch or create <code>hotfix/booking-failure</code> only for infrastructure correction.</li><li>Do not manually patch EC2 application files. Verify recovery package availability and deployment target.</li><li>Run post-recovery HTTP/Nginx checks and inventory exactly three private buckets. Cleanup/ destroy only with explicit approval.</li><li>Commit, push, and open the approved PR; Member 4 coordinates final release.</li></ol></section>
 <section><h2>1. Project Folder and File Structure</h2>
 <pre><code>RouteRide/
 ├── index.html
@@ -39,7 +46,40 @@ cd infra
 ls
 </code></pre>
 </section>
-<section><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>infra/main.tf<br>infra/variables.tf<br>infra/outputs.tf<br>infra/user_data.sh<br>infra/terraform.tfvars.example<br>infra/.gitignore</div><div class="card"><strong>Branch</strong><br><code>feature/infrastructure</code></div><div class="card"><strong>Scope</strong><br>AWS EC2, Nginx and exactly three private S3 buckets</div></div><p>No IAM policy, IAM role, GitHub OIDC or public telemetry configuration is required. Stop and report AccessDenied rather than inventing permissions.</p></section>
+<section id="responsibility"><h2>2. Responsibility and Assigned Files</h2><div class="grid"><div class="card"><strong>Assigned files</strong><br>infra/main.tf<br>infra/variables.tf<br>infra/outputs.tf<br>infra/user_data.sh<br>infra/terraform.tfvars.example<br>infra/.gitignore</div><div class="card"><strong>Branch</strong><br><code>feature/infrastructure</code></div><div class="card"><strong>Scope</strong><br>AWS EC2, Nginx and exactly three private S3 buckets</div></div><p>No IAM policy, IAM role, GitHub OIDC or public telemetry configuration is required. Stop and report AccessDenied rather than inventing permissions.</p></section>
+<section id="execution-workflow"><h2>2.1 Clear Execution Workflow - Member 3</h2>
+<h3>v1.0.0 - complete this sequence once</h3>
+<ol>
+<li><strong>Synchronize:</strong> <code>git switch develop &amp;&amp; git pull origin develop &amp;&amp; git switch -c feature/infrastructure</code>.</li>
+<li><strong>Verify access without provisioning:</strong> run AWS CLI identity, region, VPC, subnet, EC2, and S3 permission checks only against the approved sandbox.</li>
+<li><strong>Create <code>infra/variables.tf</code>:</strong> declare region, AMI source/ID path, instance type, key name, approved network IDs, HTTP/management CIDRs, project name, environment, and bucket suffix.</li>
+<li><strong>Create <code>infra/main.tf</code>:</strong> configure EC2, Nginx security-group ingress, one approved small Linux instance, and exactly three private S3 buckets for release, recovery, and evidence.</li>
+<li><strong>Create <code>infra/outputs.tf</code>:</strong> output instance ID/public address and all three bucket names.</li>
+<li><strong>Create <code>infra/user_data.sh</code>:</strong> install Nginx, create <code>/var/www/routeride</code>, configure the static site root, and enable the service.</li>
+<li><strong>Create <code>infra/terraform.tfvars.example</code> and <code>infra/.gitignore</code>:</strong> use safe placeholders and ignore state, plans, real tfvars, keys, and credentials.</li>
+<li><strong>Validate locally:</strong> <code>terraform fmt -recursive; terraform init -backend=false; terraform validate</code>; run <code>terraform plan</code> and review every resource.</li>
+<li><strong>Request approval:</strong> stop before <code>terraform apply</code>. Apply or destroy only after explicit team/trainer approval.</li>
+<li><strong>Verify after approved apply:</strong> capture instance, URL, Nginx status, HTTP status, three bucket names, public-access blocks, and Terraform outputs.</li>
+<li><strong>Commit owned infrastructure files:</strong> <code>git add infra/</code>, review <code>git diff --cached</code>, commit <code>feat(infra): add RouteRide v1.0.0 EC2 and private S3 infrastructure</code>, and push.</li>
+<li><strong>Open reviewed PR:</strong> use <code>feature/infrastructure → develop</code> and merge only after format/validation and infrastructure review pass.</li>
+</ol>
+<h3>v2.0.0 - start only after Gate 1 approval</h3>
+<ol>
+<li>Synchronize <code>feature/infrastructure</code> with approved <code>develop</code>.</li>
+<li>Verify that the isolated training EC2 and exactly three private buckets already meet the approved release needs.</li>
+<li>Make no additional resource, IAM, OIDC, or public telemetry change unless Member 4/Member 5 requires and receives separate approval.</li>
+<li>Verify recovery storage is available and the incident build will deploy only to the approved training environment.</li>
+<li>Record infrastructure evidence and bounded load-test capacity, then commit/review only actual infrastructure changes.</li>
+</ol>
+<h3>v2.0.1 - start only after Gate 2 approval</h3>
+<ol>
+<li>Create the hotfix branch only if infrastructure code needs a reviewed change; otherwise verify the current environment and support Member 4.</li>
+<li>Verify the known-good recovery package and v2.0.1 package locations without manually editing live EC2 files.</li>
+<li>Verify Nginx, EC2 health, recovery bucket objects, evidence archive, and that no extra S3 bucket exists.</li>
+<li>Run a post-recovery HTTP check and repeat infrastructure output capture; do not run destroy before final evidence and approval.</li>
+<li>Commit infrastructure corrections or an evidence-only inventory, push, and create a reviewed PR. Destroy only after explicit cleanup approval.</li>
+</ol>
+</section>
 <section><h2>2. Git Branch Creation - Member 3</h2>
 <h3>Initial repository setup</h3><pre><code>git --version
 git config --global user.name "Your Name"
@@ -93,36 +133,9 @@ allowed_http_cidrs = ["YOUR_APPROVED_IP/32"]
 allowed_ssh_cidrs = []
 artifact_bucket_suffix = "unique-lab-name"
 key_name = null</code></pre></div></div></section>
-<section><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2><h3>main.tf resource pattern</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>terraform {
-  required_providers {
-    aws = { source = "hashicorp/aws", version = "~&gt; 5.0" }
-  }
-}
-
-provider "aws" { region = var.aws_region }
-
-locals {
-  common_tags = { Project = var.project_name, Environment = var.environment }
-}
-
-resource "aws_security_group" "routeride" {
-  name_prefix = "routeride-web-"
-  vpc_id      = var.vpc_id
-  ingress { from_port = 80 to_port = 80 protocol = "tcp" cidr_blocks = var.allowed_http_cidrs }
-  egress { from_port = 0 to_port = 0 protocol = "-1" cidr_blocks = ["0.0.0.0/0"] }
-  tags = local.common_tags
-}
-
-resource "aws_instance" "routeride" {
-  ami                         = data.aws_ami.amazon_linux.id
-  instance_type               = var.instance_type
-  subnet_id                   = var.subnet_id
-  vpc_security_group_ids      = [aws_security_group.routeride.id]
-  associate_public_ip_address = true
-  key_name                    = var.key_name
-  user_data                   = file("${path.module}/user_data.sh")
-  tags = merge(local.common_tags, { Name = "routeride-v1" })
-}</code></pre></div></div>
+<section id="v1"><h2>Section A - v1.0.0 <span class="badge">Current gate</span></h2>
+<h3>Member 3 v1.0.0 implementation sequence</h3>
+<ol><li><strong>Synchronize the branch:</strong> <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/infrastructure</code>, <code>git merge develop</code>.</li><li><strong>Create/update owned files:</strong> <code>mkdir -p infra</code>, then create <code>infra/main.tf</code>, <code>infra/variables.tf</code>, <code>infra/outputs.tf</code>, <code>infra/user_data.sh</code>, <code>infra/terraform.tfvars.example</code>, and <code>infra/.gitignore</code>.</li><li><strong>Implement:</strong> declare approved networking/region/instance variables, EC2, security group, Nginx setup, private-release/recovery/evidence buckets, outputs, and state protection.</li><li><strong>Validate:</strong> run <code>terraform fmt -recursive</code>, <code>terraform init</code>, <code>terraform validate</code>, and review <code>terraform plan</code>. Stop before apply until explicit approval is given.</li><li><strong>Apply and verify only when approved:</strong> run <code>terraform apply</code>, then record EC2/Nginx/HTTP/S3/output evidence. Never report success from validation alone.</li><li><strong>Add, commit, and push:</strong> <code>git status</code>, <code>git add infra/</code>, <code>git diff --cached --stat</code>, <code>git commit -m "v1.0.0: provision RouteRide EC2 and private S3 infrastructure"</code>, <code>git push -u origin feature/infrastructure</code>.</li><li><strong>Raise the PR:</strong> open <code>feature/infrastructure → develop</code>, attach plan/validation/infrastructure evidence, request Member 4/5 review, merge only after approval, then update <code>develop</code>.</li></ol>
 <h3>Exactly three private S3 buckets</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>resource "aws_s3_bucket" "release" { bucket = "${var.project_name}-release-${var.artifact_bucket_suffix}" tags = local.common_tags }
 resource "aws_s3_bucket" "recovery" { bucket = "${var.project_name}-recovery-${var.artifact_bucket_suffix}" tags = local.common_tags }
 resource "aws_s3_bucket" "evidence" { bucket = "${var.project_name}-evidence-${var.artifact_bucket_suffix}" tags = local.common_tags }
@@ -163,8 +176,8 @@ terraform output -json</code></pre></div></div>
 <h3>Verification</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>curl -I http://EC2_PUBLIC_IP
 ssh USER@EC2_PUBLIC_IP "sudo nginx -t &amp;&amp; sudo systemctl status nginx --no-pager"
 aws s3 ls | grep routeride</code></pre></div></div><p>Capture instance ID, public IP, security group ID, all three bucket names and Nginx status. Do not claim deployment if no approved apply or verification was performed.</p></section>
-<section><h2>Section B - v2.0.0 Incident Training Environment <span class="badge">Blocked until Gate 1</span></h2>
-<h3>Gate 1 entry</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
+<section id="v2"><h2>Section B - v2.0.0 Incident Training Environment <span class="badge">Blocked until Gate 1</span></h2>
+<h3>After v1.0.0 is complete - Gate 1 entry</h3><ol><li>Confirm v1.0.0 infrastructure is approved, EC2/Nginx and the three private S3 buckets are verified, and the baseline pipeline is successful.</li><li>Update <code>develop</code>, then synchronize <code>feature/infrastructure</code>: <code>git switch develop</code>, <code>git pull origin develop</code>, <code>git switch feature/infrastructure</code>, <code>git merge develop</code>.</li><li>Run <code>terraform fmt -check -recursive infra</code> and <code>terraform validate</code> before CR-001 environment work.</li><li>Only verify the approved training environment or make a reviewed infrastructure correction after Gate 1 approval.</li></ol><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>git switch develop
 git pull origin develop
 git switch -c feature/infrastructure
 terraform fmt -check -recursive infra
@@ -179,7 +192,7 @@ aws s3api head-bucket --bucket EVIDENCE_BUCKET
 </code></pre></div></div>
 <h3>Incident evidence fields</h3><table><tr><th>Field</th><th>Actual value</th></tr><tr><td>Training EC2</td><td>Instance ID and URL</td></tr><tr><td>HTTP 200 evidence</td><td>Status and timestamp</td></tr><tr><td>Browser failure</td><td>Validated booking failure</td></tr><tr><td>Nginx state</td><td>Active/inactive with evidence</td></tr><tr><td>S3 bucket count</td><td>Exactly three private project buckets</td></tr><tr><td>Load test</td><td>Separate k6 run and observed metrics</td></tr></table>
 <p><strong>Gate 2 exit:</strong> verify the controlled defect, infrastructure observations and bounded load test are all documented without inventing CPU or HTTP impact.</p></section>
-<section><h2>Section C - v2.0.1 Recovery <span class="badge">Blocked until Gate 2</span></h2>
+<section id="hotfix"><h2>Section C - v2.0.1 Recovery <span class="badge">Blocked until Gate 2</span></h2>
 <h3>Gate 2 entry and recovery prerequisites</h3><ol><li>Confirm v2.0.0 incident evidence is complete and approved.</li><li>Confirm recovery S3 contains only known-good verified package entries.</li><li>Prepare rollback/recovery instructions with Member 4.</li><li>Keep EC2 and Nginx unchanged unless infrastructure itself needs a reviewed correction.</li></ol>
 <h3>Post-deployment verification</h3><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>curl --fail --head http://RECOVERY_EC2_IP/
 ROUTERIDE_URL=http://RECOVERY_EC2_IP npm test
@@ -305,6 +318,7 @@ git push -u origin feature/infrastructure</code></pre></div></div>
 </code></pre></div></div>
 <p class="warn">Do not run apply or destroy until approval. Do not report resource success if only <code>terraform validate</code> passed.</p></section>
 <section><h2>8. Exact Release Code Plan - All Three Versions</h2>
+<h3>Complete v1/v2/v2.1 file status</h3><ul><li><code>main.tf</code>, <code>variables.tf</code>, <code>outputs.tf</code>, <code>user_data.sh</code>, <code>terraform.tfvars.example</code>, <code>.gitignore</code> - CREATE/REPLACE at v1.0.0 using the complete blocks below.</li><li>v2.0.0 - UNCHANGED unless the approved training environment requires a reviewed infrastructure correction.</li><li>v2.0.1 - UNCHANGED unless the evidence identifies an infrastructure correction; never manually patch live EC2 files.</li></ul>
 <h3>v1.0.0 - create final infrastructure files</h3><ol><li>Create <code>main.tf</code>, <code>variables.tf</code>, <code>outputs.tf</code>, <code>user_data.sh</code>, example variables and infra ignore file.</li><li>Use one EC2 instance and exactly three private S3 resources.</li><li>Do not create additional state buckets or IAM resources.</li><li>Run format, init, validate and plan before approval.</li></ol>
 <div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><div class="code-block"><span class="code-label">COPY-PASTE CODE</span><button class="copy-code" type="button" aria-label="Copy code">Copy code</button><pre><code>mkdir -p infra
 test -s infra/main.tf
@@ -483,6 +497,9 @@ terraform plan -destroy -out=cleanup-v2.0.1.tfplan
 # STOP until final cleanup approval
 </code></pre></div></div>
 </section>
+<section id="evidence"><h2>Evidence and final submission</h2><ul><li>Terraform format, validation, plan, approval, and apply evidence.</li><li>EC2 instance ID, public address, security-group ID, Nginx status, and website HTTP result.</li><li>Inventory of exactly three private S3 buckets: release, recovery, and evidence.</li><li>Bucket versioning and public-access-block verification where permitted.</li><li>Infrastructure state location and cleanup approval; never archive secrets or state files in Git.</li></ul></section>
+<section id="code-explanation"><h2>CODE EXPLANATION – Member 3 file-wise technical guide</h2><p><strong>main.tf</strong> declares EC2, security group, and exactly three private S3 resources. <strong>variables.tf</strong> separates approved environment values. <strong>outputs.tf</strong> exposes deployment information. <strong>user_data.sh</strong> prepares Nginx. The tfvars example is safe input documentation; <strong>.gitignore</strong> prevents state and secrets.</p><p>v2.0.0 should only add verified training readiness or approved reviewed infrastructure changes. v2.0.1 verifies recovery and cleanup; it does not manually replace application files on EC2.</p></section>
+<section id="demonstration"><h2>Final demonstration</h2><ol><li>Show the approved AWS region and Terraform resource inventory.</li><li>Show Nginx active on the EC2 instance and the RouteRide page over HTTP.</li><li>Show all three private S3 buckets and their intended contents.</li><li>Explain the Terraform state protection and applied approval record.</li><li>Show the hotfix recovery environment and evidence package without manual live-file patching.</li><li>Explain cleanup only after the evidence and trainer-approved assessment are complete.</li></ol></section>
 </main>
 <script>
 document.querySelectorAll(".copy-code").forEach(function(button){
